@@ -1,7 +1,7 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Werewolf Online</title>
 <style>:root{color-scheme:light dark}body{font:17px/1.5 system-ui;max-width:26rem;margin:auto;padding:1rem}button,input,select{font:inherit;width:100%;box-sizing:border-box;padding:.7rem;margin:.25rem 0;border-radius:.5rem}</style></head>
-<body><div id="app">Menyambungkan...</div>
+<body><div id="app">Menyambungkan...</div><div id="voice"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -23,26 +23,27 @@ const fail=e=>alert("Gagal: "+e.message);
 firebase.initializeApp(cfg);const db=firebase.database();
 firebase.auth().onAuthStateChanged(u=>{if(!u)return firebase.auth().signInAnonymously().catch(fail);uid=u.uid;const c=localStorage.wwRoom;c?enter(c):home()});
 function home(){app.textContent="";el("h1","Werewolf Online");
- const n=el("input");n.placeholder="Nama kamu";n.maxLength=16;const c=el("input");c.placeholder="Kode room";
+ const n=el("input");n.placeholder="Nama kamu";n.value=localStorage.wwName||"";n.maxLength=16;const c=el("input");c.placeholder="Kode room";
  const go=async make=>{const name=n.value.trim();if(!name)return alert("Isi nama dulu");
   const k=make?Math.random().toString(36).slice(2,6).toUpperCase():c.value.trim().toUpperCase();if(!k)return alert("Isi kode room");
   const r=db.ref("rooms/"+k);
-  try{if(make)await r.set({host:uid,pub:{phase:"lobby",k:0}});await r.child("players/"+uid).set({n:name,a:true});localStorage.wwRoom=k;enter(k)}catch(e){fail(e)}};
+  try{if(make)await r.set({host:uid,pub:{phase:"lobby",k:0}});await r.child("players/"+uid).set({n:name,a:true});localStorage.wwRoom=k;localStorage.wwName=name;enter(k)}catch(e){fail(e)}};
  btn("Gabung room",()=>go(false));btn("Buat room baru",()=>go(true))}
 async function enter(k){code=k;R=db.ref("rooms/"+k);
  host=(await R.child("host").once("value")).val()===uid;
  if(host){G=(await R.child("g").once("value")).val();if(G)fix()}
  const on=(path,f)=>R.child(path).on("value",s=>{f(s.val());render();if(host)tick()},fail);
  on("players",v=>P=v||{});on("pub",v=>pub=v);on("secret/"+uid,v=>me=v||{});on("act/"+uid,v=>mine=v||{});
- if(host)on("act",v=>acts=v||{})}
+ if(host)on("act",v=>acts=v||{});
+ initVoice()}
 const fix=()=>{G.d=G.d||{};G.q=G.q||[]};
 const send=data=>R.child("act/"+uid).set({k:pub.k,...data}).catch(fail);
 const living=()=>Object.keys(P).filter(i=>P[i].a);
 const choose=(skip,list)=>{list.forEach(i=>btn(P[i].n,()=>send({t:i})));if(skip)btn(skip,()=>send({t:""}))};
-function render(){if(!pub)return;app.textContent="";
+function render(){if(!pub)return;gate();app.textContent="";
  el("h2","Room "+code);
  if(pub.phase==="lobby"){const ids=Object.keys(P);el("p",ids.length+" pemain: "+ids.map(i=>P[i].n).join(", "));
-  if(host)btn("Mulai game",start);else el("p","Tunggu pembuat room memulai.");return leave()}
+  if(host){btn("Mulai game",start);ids.filter(i=>i!==uid).forEach(i=>btn("Keluarkan "+P[i].n,()=>R.child("players/"+i).remove().catch(fail)))}else el("p","Tunggu pembuat room memulai.");return leave()}
  btn(showRole?"Sembunyikan peran":"Lihat peranku",()=>{showRole=!showRole;render()});
  if(showRole){el("p",NAME[me.r]+(me.mates?". Werewolf: "+me.mates:""));if(me.res)el("p",me.res)}
  if(pub.msg)el("p",pub.msg);
@@ -59,9 +60,11 @@ function render(){if(!pub)return;app.textContent="";
    btn("Kirim",()=>send({h:h?h.value:"",p:p?p.value:""}))}
   else{el("p",{W:"Pilih korban",S:"Cek siapa?",B:"Lindungi siapa?"}[me.r]||"Siapa yang kamu curigai?");
    choose(null,me.r==="B"?living().filter(i=>i!==me.guard):me.r==="W"?others.filter(i=>!(me.ids||"").includes(i)):others)}}
+ if(host&&pub.phase==="over")btn("Main lagi (room ini)",again);
+ if(host&&pub.phase!=="over")btn("Batalkan game, kembali ke lobby",()=>{if(confirm("Batalkan game ini?"))again()});
  if(host&&pub.phase!=="over")btn("Paksa lanjut (host)",()=>tick(true));
  leave()}
-function leave(){btn("Keluar room",()=>{if(confirm("Keluar dari room?")){delete localStorage.wwRoom;location.reload()}})}
+function leave(){btn("Keluar room",()=>{if(confirm("Keluar dari room?")){const done=()=>{delete localStorage.wwRoom;location.reload()};pub.phase==="lobby"?R.child("players/"+uid).remove().then(done,done):done()}})}
 function start(){const ids=Object.keys(P),c=COMP[ids.length];if(!c)return alert("Butuh 4-12 pemain");
  const r=[...c];for(let i=r.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[r[i],r[j]]=[r[j],r[i]]}
  G={r:{},d:{},q:[],heal:true,poison:true,guard:"",night:0,done:0,seen:0,msg:""};ids.forEach((id,i)=>G.r[id]=r[i]);
@@ -99,4 +102,53 @@ function next(u){const ids=Object.keys(G.r).filter(i=>!G.d[i]);
  const w=ids.filter(i=>G.r[i]==="W").length;
  if(!w||w>=ids.length-w){const roles=Object.keys(G.r).map(i=>P[i].n+": "+NAME[G.r[i]]).join(", ");return phase("over",u,{roles,msg:G.msg+(w?"Tim Werewolf menang.":"Tim warga menang.")})}
  G.after==="day"?phase("day",u):night(u)}
+function again(){G=null;showRole=false;const u={pub:{phase:"lobby",k:pub.k+1},g:null,act:null,secret:null};Object.keys(P).forEach(i=>u["players/"+i+"/a"]=true);R.update(u).catch(fail)}
+// ---- suara (WebRTC) ----
+let mic=null,sid="",want=false,on={},opened={},peers={},seen=new Set();
+const box=document.getElementById("voice"),ICE={iceServers:[{urls:"stun:stun.l.google.com:19302"}]};
+const allowed=i=>!!pub&&(pub.phase==="lobby"||pub.phase==="over"||(pub.phase!=="night"&&!!(P[i]&&P[i].a)));
+function gate(){if(pub.phase==="night")want=false;
+ if(mic){const open=want&&allowed(uid);mic.getTracks()[0].enabled=open;R.child("rtc/open/"+uid).set(open||null)}
+ for(const i in peers)peers[i].au.muted=!allowed(i);drawVoice()}
+function drawVoice(){box.textContent="";if(!R)return;
+ const add=(t,x,f)=>{const e=document.createElement(t);e.textContent=x;if(f)e.onclick=f;box.append(e);return e};
+ if(!mic)return add("button","Gabung suara",joinVoice);
+ const b=add("button",!allowed(uid)?"Mic terkunci":want?"Matikan mic":"Buka mic",()=>{want=!want;gate()});b.disabled=!allowed(uid);
+ add("p","Mic terbuka: "+(Object.keys(opened).filter(i=>allowed(i)&&P[i]).map(i=>P[i].n).join(", ")||"-"));
+ add("p","Tersambung: "+Object.values(peers).filter(p=>p.pc.connectionState==="connected").length+" orang");
+ add("button","Keluar suara",leaveVoice)}
+function initVoice(){
+ R.child("rtc/on").on("value",s=>{on=s.val()||{};sync()});
+ R.child("rtc/open").on("value",s=>{opened=s.val()||{};drawVoice()});
+ R.child("rtc/sig/"+uid).on("value",s=>s.forEach(f=>{f.forEach(m=>{if(seen.has(m.key))return;seen.add(m.key);receive(f.key,m.val());m.ref.remove()})}));
+ drawVoice()}
+async function joinVoice(){
+ try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){return fail(e)}
+ mic.getTracks()[0].enabled=false;sid=Math.random().toString(36).slice(2);
+ for(const p of ["on","open","sig"])R.child("rtc/"+p+"/"+uid).onDisconnect().remove();
+ await R.child("rtc/on/"+uid).set(sid).catch(fail);sync();gate()}
+function drop(i){const p=peers[i];if(!p)return;p.pc.close();p.au.remove();delete peers[i]}
+function leaveVoice(){Object.keys(peers).forEach(drop);mic.getTracks()[0].stop();mic=null;want=false;
+ R.child("rtc/on/"+uid).remove();R.child("rtc/open/"+uid).remove();drawVoice()}
+const signal=(i,to,d)=>R.child("rtc/sig/"+i+"/"+uid).push({s:sid,t:to,d:JSON.stringify(d)});
+function peer(i,their){if(peers[i]&&peers[i].sid===their)return peers[i];drop(i);
+ const pc=new RTCPeerConnection(ICE),au=document.createElement("audio");au.autoplay=true;au.muted=!allowed(i);document.body.append(au);
+ const p=peers[i]={pc,au,sid:their,wait:[],job:Promise.resolve()};
+ mic.getTracks().forEach(t=>pc.addTrack(t,mic));
+ pc.ontrack=e=>{au.srcObject=e.streams[0];au.play().catch(()=>{})};
+ pc.onicecandidate=e=>{if(e.candidate)signal(i,their,{c:e.candidate.toJSON()})};
+ pc.onconnectionstatechange=drawVoice;return p}
+function sync(){if(!mic)return;
+ for(const i in peers)if(on[i]!==peers[i].sid)drop(i);
+ for(const i in on){if(i===uid||(peers[i]&&peers[i].sid===on[i]))continue;
+  const p=peer(i,on[i]);
+  if(uid<i)p.job=p.job.then(async()=>{await p.pc.setLocalDescription(await p.pc.createOffer());signal(i,p.sid,{sdp:p.pc.localDescription.toJSON()})}).catch(console.warn)}
+ drawVoice()}
+function receive(i,m){if(!mic||m.t!==sid)return;const p=peer(i,m.s),d=JSON.parse(m.d);
+ p.job=p.job.then(async()=>{
+  if(d.c){if(p.pc.remoteDescription)await p.pc.addIceCandidate(d.c);else p.wait.push(d.c);return}
+  await p.pc.setRemoteDescription(d.sdp);
+  for(const c of p.wait.splice(0))await p.pc.addIceCandidate(c);
+  if(d.sdp.type==="offer"){await p.pc.setLocalDescription(await p.pc.createAnswer());signal(i,p.sid,{sdp:p.pc.localDescription.toJSON()})}
+ }).catch(console.warn)}
 </script></body></html>
