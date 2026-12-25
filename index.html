@@ -29,7 +29,9 @@ body{transition:background-color .8s,color .8s}
 .scene{position:fixed;inset:0;z-index:9;pointer-events:none;display:grid;place-content:center;justify-items:center;background:#111;color:#fff;font:800 2.2rem Outfit,system-ui;animation:scene 1.8s forwards}
 .scene i{width:6rem;height:6rem;border-radius:50%;margin-bottom:1rem;animation:rise 1s ease-out}
 .scene.night i{box-shadow:inset -1.5rem 1rem 0 #fff}
-.scene.day{background:#fff;color:#111}.scene.day i{background:#111;box-shadow:0 0 0 .5rem #fff,0 0 0 .7rem #111}
+.scene.day{background:#fff;color:#111}.scene.day i{position:relative;background:#ffc92b;margin:2rem 0 3rem}
+.scene.day i::before{content:"";position:absolute;inset:-2rem;border-radius:50%;background:repeating-conic-gradient(#ffc92b 0 10deg,transparent 0 30deg);-webkit-mask:radial-gradient(transparent 58%,#000 60%);mask:radial-gradient(transparent 58%,#000 60%);animation:turn 1.8s ease-out}
+@keyframes turn{from{transform:rotate(-60deg) scale(.6)}}
 header svg{animation:rise 1s ease-out}
 .card{animation:none}.card.flip{animation:flip .6s ease-out}
 .fall{animation:fall .9s ease-in-out}
@@ -39,6 +41,8 @@ button{transition:transform .1s}
 @keyframes flip{from{transform:rotateY(90deg)}}
 @keyframes fall{from{opacity:1;transform:none}40%{transform:rotate(-14deg) scale(1.15)}60%{transform:rotate(10deg)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.scene{display:none}}
+details,.log{text-align:left;border:2px solid;border-radius:.8rem;padding:.6rem .9rem;margin:.6rem 0;background:var(--soft)}
+summary{cursor:pointer;font-family:Outfit,system-ui;font-weight:800}.log b{font-family:Outfit,system-ui}.log ul{margin:.2rem 0 .6rem;padding-left:1.2rem}
 </style></head>
 <body><header><svg viewBox="0 0 400 150" aria-hidden="true">
 <circle cx="292" cy="62" r="46" fill="#fff" stroke="#111" stroke-width="3"/>
@@ -92,7 +96,7 @@ function render(){if(!pub)return;gate();scene();document.body.className=pub.phas
  if(pub.phase==="lobby"){const ids=Object.keys(P);el("h3",ids.length+" pemain");const g=el("div");g.className="crew";ids.forEach(i=>{const d=document.createElement("div"),a=document.createElement("div"),t=document.createElement("small");a.className="av";a.textContent=P[i].n[0].toUpperCase();t.textContent=P[i].n;d.append(a,t);g.append(d)});
   if(host){setupRoles(ids.length);btn("Mulai game",start);ids.filter(i=>i!==uid).forEach(i=>btn("Keluarkan "+P[i].n,()=>R.child("players/"+i).remove().catch(fail)))}else el("p","Tunggu pembuat room memulai.");return leave()}
  btn(showRole?"Sembunyikan peran":"Lihat peranku",()=>{showRole=!showRole;flip=showRole;render()});
- if(showRole){el("div",NAME[me.r]+(me.mates?". Werewolf: "+me.mates:"")+(me.res?". "+me.res:"")).className=flip?"card flip":"card";flip=false}
+ if(showRole)roleCard();
  if(pub.msg)el("p",pub.msg);
  const alive=P[uid]&&P[uid].a,others=living().filter(i=>i!==uid),sent=mine.k===pub.k;
  if(pub.phase==="over"){el("h3","Selesai");el("p",pub.roles)}
@@ -107,7 +111,7 @@ function render(){if(!pub)return;gate();scene();document.body.className=pub.phas
    btn("Kirim",()=>send({h:h?h.value:"",p:p?p.value:""}))}
   else{el("p",{W:"Pilih korban",S:"Cek siapa?",B:"Lindungi siapa?"}[me.r]||"Siapa yang kamu curigai?");
    choose(null,me.r==="B"?living().filter(i=>i!==me.guard):me.r==="W"?others.filter(i=>!(me.ids||"").includes(i)):others)}}
- roster();
+ gameLog();roster();
  if(host&&pub.phase==="over")btn("Main lagi (room ini)",again);
  if(host&&pub.phase!=="over")btn("Batalkan game, kembali ke lobby",()=>{if(confirm("Batalkan game ini?"))again()});
  if(host&&pub.phase!=="over")btn("Paksa lanjut (host)",()=>tick(true));
@@ -130,6 +134,17 @@ function scene(){if(pub.k===lastK)return;lastK=pub.k;document.querySelectorAll("
  const t={night:"Malam "+pub.night,day:"Pagi tiba",hunter:"Hunter beraksi",over:"Permainan selesai"}[pub.phase];if(!t){fallen.clear();return}
  const d=document.createElement("div");d.className="scene "+(pub.phase==="day"?"day":"night");d.setAttribute("role","status");
  d.append(document.createElement("i"),t);document.body.append(d);setTimeout(()=>d.remove(),1900)}
+const DESC={W:"Tiap malam pilih korban bersama sesama Werewolf.",M:"Bantu Werewolf menang tanpa ketahuan.",S:"Tiap malam cek satu pemain.",B:"Lindungi satu orang tiap malam, tidak boleh sama dua malam berturut-turut.",H:"Saat mati, bawa satu pemain.",X:"Satu ramuan penyelamat (tebak korban) dan satu racun.",Y:"Suaramu dihitung dua.",V:"Cari Werewolf lewat diskusi dan voting."};
+let notesOpen=false;
+const add=(box,tag,text)=>{const e=document.createElement(tag);e.textContent=text;box.append(e);return e};
+function roleCard(){const c=el("div");c.className=flip?"card flip":"card";flip=false;
+ add(c,"h3",NAME[me.r]||"-");add(c,"small","WM".includes(me.r)?"Tim Werewolf":"Tim warga");add(c,"p",DESC[me.r]||"");if(me.mates)add(c,"p","Werewolf: "+me.mates);
+ const d=el("details");d.open=notesOpen;d.ontoggle=()=>notesOpen=d.open;add(d,"summary","Catatan skill (rahasia)");
+ if(me.r==="X")add(d,"p","Penyelamat: "+(me.heal?"tersedia":"habis")+". Racun: "+(me.poison?"tersedia":"habis")+".");
+ const notes=Object.entries(me.log||{});if(!notes.length)add(d,"p","Belum ada catatan.");
+ notes.reverse().forEach(([n,t])=>{if(t)add(d,"p","Malam "+n+": "+t)})}
+function gameLog(){if(!pub.log)return;el("h3","Log permainan");const box=el("div");box.className="log";
+ [...pub.log].reverse().forEach(x=>{add(box,"b",x.t);const u=add(box,"ul","");x.m.trim().split(/(?<=\.)\s+/).forEach(m=>add(u,"li",m))})}
 function roster(){const ids=Object.keys(P);
  for(const [title,live] of [["Masih bermain",true],["Sudah mati",false]]){const list=ids.filter(i=>!!P[i].a===live);
   el("h3",title+" ("+list.length+")");const g=el("div");g.className="crew";
@@ -143,32 +158,38 @@ function start(){const ids=Object.keys(P),n=ids.length;if(!COMP[n])return alert(
  const w=ids.filter(i=>G.r[i]==="W"),u={};
  ids.forEach(id=>u["secret/"+id]={r:G.r[id],heal:true,poison:true,mates:"WM".includes(G.r[id])?w.filter(x=>x!==id).map(x=>P[x].n).join(", "):"",ids:G.r[id]==="W"?w.join(","):""});
  const m=ids.find(i=>G.r[i]==="Y");G.msg=m?P[m].n+" adalah Mayor.":"";night(u)}
-function phase(name,u,extra){const k=pub.k+1;Object.keys(G.d).forEach(i=>{u["players/"+i+"/a"]=false;u["players/"+i+"/r"]=NAME[G.r[i]]});
- u.pub={phase:name,k,night:G.night,msg:G.msg,...extra};u.g=G;R.update(u).catch(fail)}
+function phase(name,u,extra){const k=pub.k+1;G.log=G.log||[];if(G.msg)G.log.push({t:G.label||"Awal",m:G.msg});
+ if(name==="night")G.label="Malam "+G.night;if(name==="day")G.label="Siang "+G.night;Object.keys(G.d).forEach(i=>{u["players/"+i+"/a"]=false;u["players/"+i+"/r"]=NAME[G.r[i]]});
+ u.pub={phase:name,k,night:G.night,msg:G.msg,log:G.log,...extra};u.g=G;R.update(u).catch(fail)}
 function night(u){G.night++;phase("night",u)}
 function tick(force){if(!G||!pub||pub.phase==="lobby"||pub.phase==="over"||G.done>=pub.k)return;
  const ids=Object.keys(G.r).filter(i=>!G.d[i]),got=i=>acts[i]&&acts[i].k===pub.k;
  if(pub.phase==="hunter"){const h=pub.hunter;if(!got(h)&&!force)return;
   G.done=pub.k;G.q.shift();G.msg="";const u={};if(got(h))kill(acts[h].t);return next(u)}
  if(pub.phase==="night"){const s=ids.find(i=>G.r[i]==="S");
-  if(s&&got(s)&&G.seen!==pub.k){G.seen=pub.k;const t=acts[s].t;R.update({["secret/"+s+"/res"]:"Malam "+G.night+": "+P[t].n+(G.r[t]==="W"?" Werewolf.":" bukan Werewolf."),"g":G})}}
+  if(s&&got(s)&&G.seen!==pub.k){G.seen=pub.k;const t=acts[s].t;R.update({["secret/"+s+"/log/"+G.night]:"Cek "+P[t].n+": "+(G.r[t]==="W"?"Werewolf.":"bukan Werewolf."),"g":G})}}
  if(!force&&!ids.every(got))return;
  G.done=pub.k;G.msg="";const u={},count={},a=ids.filter(got);
  if(pub.phase==="day"){a.forEach(i=>{const t=acts[i].t;if(t)count[t]=(count[t]||0)+(G.r[i]==="Y"?2:1)});
   const max=Math.max(0,...Object.values(count)),top=Object.keys(count).filter(i=>count[i]===max);
-  G.after="night";if(top.length===1)kill(top[0]);else G.msg="Tidak ada eksekusi.";return next(u)}
+  G.after="night";if(top.length===1)kill(top[0],"dieksekusi");else G.msg="Tidak ada eksekusi.";return next(u)}
  let saved="",heal="",poison="";
  a.forEach(i=>{const x=acts[i],r=G.r[i];
   if(r==="W"&&x.t)count[x.t]=(count[x.t]||0)+1;
   if(r==="B"){saved=x.t;u["secret/"+i+"/guard"]=x.t}
   if(r==="X"){if(G.heal)heal=x.h||"";if(G.poison)poison=x.p||"";}});
+ a.forEach(i=>{const x=acts[i],r=G.r[i],nm=t=>t&&P[t]?P[t].n:"";let t="";
+  if(r==="W"&&nm(x.t))t="Memilih korban "+nm(x.t)+".";
+  if(r==="B"&&nm(x.t))t="Melindungi "+nm(x.t)+".";
+  if(r==="X"){const h=G.heal&&nm(x.h),p=G.poison&&nm(x.p);t=[h&&"Mencoba menyelamatkan "+h+".",p&&"Meracuni "+p+"."].filter(Boolean).join(" ")}
+  if(t)u["secret/"+i+"/log/"+G.night]=t});
  const max=Math.max(0,...Object.values(count)),top=Object.keys(count).filter(i=>count[i]===max);
  const v=top[Math.random()*top.length|0];
  if(v&&!(G.night===1&&ids.length<7)){if(v===heal){G.heal=false}else if(v!==saved)kill(v)}
  if(poison){G.poison=false;kill(poison)}
  ids.filter(i=>G.r[i]==="X").forEach(i=>{u["secret/"+i+"/heal"]=G.heal;u["secret/"+i+"/poison"]=G.poison});
  if(!G.msg)G.msg="Tidak ada yang mati.";G.after="day";next(u)}
-function kill(i){if(!i||G.d[i])return;G.d[i]=true;G.msg+=P[i].n+" mati. Perannya "+NAME[G.r[i]]+". ";if(G.r[i]==="H")G.q.push(i)}
+function kill(i,how="mati"){if(!i||G.d[i])return;G.d[i]=true;G.msg+=P[i].n+" "+how+" ("+NAME[G.r[i]]+"). ";if(G.r[i]==="H")G.q.push(i)}
 function next(u){const ids=Object.keys(G.r).filter(i=>!G.d[i]);
  if(G.q.length&&ids.length)return phase("hunter",u,{hunter:G.q[0]});
  const w=ids.filter(i=>G.r[i]==="W").length;
