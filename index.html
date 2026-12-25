@@ -1,7 +1,54 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Werewolf Online</title>
-<style>:root{color-scheme:light dark}body{font:17px/1.5 system-ui;max-width:26rem;margin:auto;padding:1rem}button,input,select{font:inherit;width:100%;box-sizing:border-box;padding:.7rem;margin:.25rem 0;border-radius:.5rem}</style></head>
-<body><div id="app">Menyambungkan...</div><div id="voice"></div>
+<link href="https://fonts.googleapis.com/css2?family=Lora&family=Outfit:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#111;--soft:#f3f2ee}
+body.night{--bg:#111;--ink:#f6f5f0;--soft:#222}
+body{margin:0 auto;max-width:28rem;padding:0 1.1rem 2rem;background:var(--bg);color:var(--ink);font:17px/1.55 Lora,Georgia,serif;text-align:center;overflow-wrap:anywhere}
+h1,h2,h3,button,.av{font-family:Outfit,system-ui,sans-serif;font-weight:800;line-height:1.15}
+h1{font-size:2.6rem;margin:.4rem 0 1rem;letter-spacing:-.02em}
+h2{font-size:1rem;display:inline-block;border:2px solid;border-radius:.5rem;padding:.3rem .8rem}
+h3{font-size:1.7rem;margin:1.2rem 0 .6rem}
+header{margin:0 -1.1rem;background:radial-gradient(#8886 1px,transparent 1.5px) 0 0/7px 7px}
+header svg{display:block;width:100%;height:auto}
+button,input,select{font-size:1rem;width:100%;box-sizing:border-box;padding:.75rem 1rem;margin:.3rem 0;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
+input,select{font-family:inherit;border-radius:.5rem}
+button{border-radius:2rem;cursor:pointer}
+button.main{background:var(--ink);color:var(--bg)}
+button:active{transform:translateY(2px)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px dashed var(--ink);outline-offset:3px}
+.card{background:#111;color:#fff;border:2px solid var(--ink);border-radius:1rem;padding:1rem;margin:.6rem 0}
+.crew{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem;margin:1rem 0}
+.crew div{width:5rem}
+.av{width:3.6rem;height:3.6rem;margin:auto;border:2px solid;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:1.5rem}
+#voice{margin-top:1.2rem}#voice:not(:empty){border-top:2px dashed;padding-top:.8rem}
+.row{display:flex;align-items:center;gap:.5rem}.row span{flex:1;text-align:left}.row button{width:3rem}
+.dead{opacity:.5;text-decoration:line-through}
+body{transition:background-color .8s,color .8s}
+.scene{position:fixed;inset:0;z-index:9;pointer-events:none;display:grid;place-content:center;justify-items:center;background:#111;color:#fff;font:800 2.2rem Outfit,system-ui;animation:scene 1.8s forwards}
+.scene i{width:6rem;height:6rem;border-radius:50%;margin-bottom:1rem;animation:rise 1s ease-out}
+.scene.night i{box-shadow:inset -1.5rem 1rem 0 #fff}
+.scene.day{background:#fff;color:#111}.scene.day i{background:#111;box-shadow:0 0 0 .5rem #fff,0 0 0 .7rem #111}
+header svg{animation:rise 1s ease-out}
+.card{animation:none}.card.flip{animation:flip .6s ease-out}
+.fall{animation:fall .9s ease-in-out}
+button{transition:transform .1s}
+@keyframes scene{0%{opacity:0}15%,70%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes rise{from{transform:translateY(2rem);opacity:0}}
+@keyframes flip{from{transform:rotateY(90deg)}}
+@keyframes fall{from{opacity:1;transform:none}40%{transform:rotate(-14deg) scale(1.15)}60%{transform:rotate(10deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.scene{display:none}}
+</style></head>
+<body><header><svg viewBox="0 0 400 150" aria-hidden="true">
+<circle cx="292" cy="62" r="46" fill="#fff" stroke="#111" stroke-width="3"/>
+<circle cx="310" cy="45" r="8" fill="none" stroke="#111" stroke-width="2"/><circle cx="270" cy="70" r="5" fill="none" stroke="#111" stroke-width="2"/>
+<path fill="#111" d="M0 150V126Q100 96 200 122T400 112V150Z"/>
+<path fill="#111" stroke="#fff" stroke-width="3" stroke-linejoin="round" d="M250 120L262 88L280 70L286 42L297 20L301 40L312 33L306 56L309 80L322 104L342 112L318 118L300 116Z"/>
+<g fill="#fff" stroke="#111" stroke-width="3"><path d="M42 126q0-32 22-32t22 32zM94 122q0-24 17-24t17 24z"/><circle cx="64" cy="82" r="17"/><circle cx="111" cy="89" r="13"/></g>
+<g fill="#111"><circle cx="58" cy="81" r="3"/><circle cx="71" cy="81" r="3"/><circle cx="107" cy="88" r="2"/><circle cx="116" cy="88" r="2"/></g>
+</svg></header>
+<div id="app">Menyambungkan...</div><div id="voice"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -18,7 +65,7 @@ const NAME={W:"Werewolf",M:"Minion",S:"Seer",B:"Bodyguard",H:"Hunter",X:"Witch",
 const app=document.getElementById("app");
 let uid,R,code,host=false,pub=null,P={},me={},mine={},acts={},G=null,showRole=false;
 const el=(t,x)=>{const e=document.createElement(t);if(x)e.textContent=x;app.append(e);return e};
-const btn=(x,f)=>{el("button",x).onclick=f};
+const btn=(x,f)=>{const b=el("button",x);b.onclick=f;if(/^(Mulai game|Buat room|Main lagi|Kirim)/.test(x))b.className="main"};
 const fail=e=>alert("Gagal: "+e.message);
 firebase.initializeApp(cfg);const db=firebase.database();
 firebase.auth().onAuthStateChanged(u=>{if(!u)return firebase.auth().signInAnonymously().catch(fail);uid=u.uid;const c=localStorage.wwRoom;c?enter(c):home()});
@@ -40,12 +87,12 @@ const fix=()=>{G.d=G.d||{};G.q=G.q||[]};
 const send=data=>R.child("act/"+uid).set({k:pub.k,...data}).catch(fail);
 const living=()=>Object.keys(P).filter(i=>P[i].a);
 const choose=(skip,list)=>{list.forEach(i=>btn(P[i].n,()=>send({t:i})));if(skip)btn(skip,()=>send({t:""}))};
-function render(){if(!pub)return;gate();app.textContent="";
+function render(){if(!pub)return;gate();scene();document.body.className=pub.phase==="night"?"night":"";app.textContent="";
  el("h2","Room "+code);
- if(pub.phase==="lobby"){const ids=Object.keys(P);el("p",ids.length+" pemain: "+ids.map(i=>P[i].n).join(", "));
-  if(host){btn("Mulai game",start);ids.filter(i=>i!==uid).forEach(i=>btn("Keluarkan "+P[i].n,()=>R.child("players/"+i).remove().catch(fail)))}else el("p","Tunggu pembuat room memulai.");return leave()}
- btn(showRole?"Sembunyikan peran":"Lihat peranku",()=>{showRole=!showRole;render()});
- if(showRole){el("p",NAME[me.r]+(me.mates?". Werewolf: "+me.mates:""));if(me.res)el("p",me.res)}
+ if(pub.phase==="lobby"){const ids=Object.keys(P);el("h3",ids.length+" pemain");const g=el("div");g.className="crew";ids.forEach(i=>{const d=document.createElement("div"),a=document.createElement("div"),t=document.createElement("small");a.className="av";a.textContent=P[i].n[0].toUpperCase();t.textContent=P[i].n;d.append(a,t);g.append(d)});
+  if(host){setupRoles(ids.length);btn("Mulai game",start);ids.filter(i=>i!==uid).forEach(i=>btn("Keluarkan "+P[i].n,()=>R.child("players/"+i).remove().catch(fail)))}else el("p","Tunggu pembuat room memulai.");return leave()}
+ btn(showRole?"Sembunyikan peran":"Lihat peranku",()=>{showRole=!showRole;flip=showRole;render()});
+ if(showRole){el("div",NAME[me.r]+(me.mates?". Werewolf: "+me.mates:"")+(me.res?". "+me.res:"")).className=flip?"card flip":"card";flip=false}
  if(pub.msg)el("p",pub.msg);
  const alive=P[uid]&&P[uid].a,others=living().filter(i=>i!==uid),sent=mine.k===pub.k;
  if(pub.phase==="over"){el("h3","Selesai");el("p",pub.roles)}
@@ -60,18 +107,43 @@ function render(){if(!pub)return;gate();app.textContent="";
    btn("Kirim",()=>send({h:h?h.value:"",p:p?p.value:""}))}
   else{el("p",{W:"Pilih korban",S:"Cek siapa?",B:"Lindungi siapa?"}[me.r]||"Siapa yang kamu curigai?");
    choose(null,me.r==="B"?living().filter(i=>i!==me.guard):me.r==="W"?others.filter(i=>!(me.ids||"").includes(i)):others)}}
+ roster();
  if(host&&pub.phase==="over")btn("Main lagi (room ini)",again);
  if(host&&pub.phase!=="over")btn("Batalkan game, kembali ke lobby",()=>{if(confirm("Batalkan game ini?"))again()});
  if(host&&pub.phase!=="over")btn("Paksa lanjut (host)",()=>tick(true));
  leave()}
 function leave(){btn("Keluar room",()=>{if(confirm("Keluar dari room?")){const done=()=>{delete localStorage.wwRoom;location.reload()};pub.phase==="lobby"?R.child("players/"+uid).remove().then(done,done):done()}})}
-function start(){const ids=Object.keys(P),c=COMP[ids.length];if(!c)return alert("Butuh 4-12 pemain");
+let custom=false,picks={W:1,S:1,M:0,B:0,H:0,X:0,Y:0};
+const total=()=>Object.values(picks).reduce((a,b)=>a+b,0);
+const count=c=>Object.keys(NAME).map(r=>[r,[...c].filter(x=>x===r).length]).filter(x=>x[1]).map(([r,n])=>NAME[r]+" "+n).join(", ");
+function setupRoles(n){el("h3","Peran");
+ btn((custom?"":"✓ ")+"Otomatis sesuai jumlah pemain",()=>{custom=false;render()});
+ btn((custom?"✓ ":"")+"Pilih sendiri",()=>{custom=true;render()});
+ if(!custom)return el("p",COMP[n]?count(COMP[n]):"Butuh 4-12 pemain.");
+ for(const r in picks){const row=el("div");row.className="row";
+  const max=r==="W"?Math.max(1,Math.floor((n-1)/2)):1,min=r==="W"?1:0;
+  const step=(t,d)=>{const b=document.createElement("button");b.textContent=t;b.setAttribute("aria-label",(d>0?"Tambah ":"Kurangi ")+NAME[r]);b.disabled=picks[r]+d<min||picks[r]+d>max;b.onclick=()=>{picks[r]+=d;render()};row.append(b)};
+  const label=document.createElement("span");label.textContent=NAME[r]+": "+picks[r];row.append(label);step("−",-1);step("+",1)}
+ el("p",total()>n?"Peran lebih banyak dari pemain. Kurangi "+(total()-n)+".":"Villager: "+(n-total())+" (mengisi sisa)")}
+let lastK=null,flip=false,fallen=new Set();
+function scene(){if(pub.k===lastK)return;lastK=pub.k;document.querySelectorAll(".scene").forEach(x=>x.remove());
+ const t={night:"Malam "+pub.night,day:"Pagi tiba",hunter:"Hunter beraksi",over:"Permainan selesai"}[pub.phase];if(!t){fallen.clear();return}
+ const d=document.createElement("div");d.className="scene "+(pub.phase==="day"?"day":"night");d.setAttribute("role","status");
+ d.append(document.createElement("i"),t);document.body.append(d);setTimeout(()=>d.remove(),1900)}
+function roster(){const ids=Object.keys(P);
+ for(const [title,live] of [["Masih bermain",true],["Sudah mati",false]]){const list=ids.filter(i=>!!P[i].a===live);
+  el("h3",title+" ("+list.length+")");const g=el("div");g.className="crew";
+  list.forEach(i=>{const d=document.createElement("div"),a=document.createElement("div"),t=document.createElement("small");if(!live){d.className="dead";if(!fallen.has(i)){fallen.add(i);d.className="dead fall"}}a.className="av";a.textContent=P[i].n[0].toUpperCase();t.textContent=P[i].n+(i===uid?" (kamu)":"")+(!live&&P[i].r?" · "+P[i].r:"");d.append(a,t);g.append(d)})}}
+function start(){const ids=Object.keys(P),n=ids.length;if(!COMP[n])return alert("Butuh 4-12 pemain");
+ let c=COMP[n];
+ if(custom){picks.W=Math.min(picks.W,Math.floor((n-1)/2));if(total()>n)return alert("Peran lebih banyak dari pemain");
+  c=Object.keys(picks).map(r=>r.repeat(picks[r])).join("")+"V".repeat(n-total())}
  const r=[...c];for(let i=r.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[r[i],r[j]]=[r[j],r[i]]}
  G={r:{},d:{},q:[],heal:true,poison:true,guard:"",night:0,done:0,seen:0,msg:""};ids.forEach((id,i)=>G.r[id]=r[i]);
  const w=ids.filter(i=>G.r[i]==="W"),u={};
  ids.forEach(id=>u["secret/"+id]={r:G.r[id],heal:true,poison:true,mates:"WM".includes(G.r[id])?w.filter(x=>x!==id).map(x=>P[x].n).join(", "):"",ids:G.r[id]==="W"?w.join(","):""});
  const m=ids.find(i=>G.r[i]==="Y");G.msg=m?P[m].n+" adalah Mayor.":"";night(u)}
-function phase(name,u,extra){const k=pub.k+1;Object.keys(G.d).forEach(i=>u["players/"+i+"/a"]=false);
+function phase(name,u,extra){const k=pub.k+1;Object.keys(G.d).forEach(i=>{u["players/"+i+"/a"]=false;u["players/"+i+"/r"]=NAME[G.r[i]]});
  u.pub={phase:name,k,night:G.night,msg:G.msg,...extra};u.g=G;R.update(u).catch(fail)}
 function night(u){G.night++;phase("night",u)}
 function tick(force){if(!G||!pub||pub.phase==="lobby"||pub.phase==="over"||G.done>=pub.k)return;
@@ -102,7 +174,7 @@ function next(u){const ids=Object.keys(G.r).filter(i=>!G.d[i]);
  const w=ids.filter(i=>G.r[i]==="W").length;
  if(!w||w>=ids.length-w){const roles=Object.keys(G.r).map(i=>P[i].n+": "+NAME[G.r[i]]).join(", ");return phase("over",u,{roles,msg:G.msg+(w?"Tim Werewolf menang.":"Tim warga menang.")})}
  G.after==="day"?phase("day",u):night(u)}
-function again(){G=null;showRole=false;const u={pub:{phase:"lobby",k:pub.k+1},g:null,act:null,secret:null};Object.keys(P).forEach(i=>u["players/"+i+"/a"]=true);R.update(u).catch(fail)}
+function again(){G=null;showRole=false;const u={pub:{phase:"lobby",k:pub.k+1},g:null,act:null,secret:null};Object.keys(P).forEach(i=>{u["players/"+i+"/a"]=true;u["players/"+i+"/r"]=null});R.update(u).catch(fail)}
 // ---- suara (WebRTC) ----
 let mic=null,sid="",want=false,on={},opened={},peers={},seen=new Set();
 const box=document.getElementById("voice"),ICE={iceServers:[{urls:"stun:stun.l.google.com:19302"}]};
