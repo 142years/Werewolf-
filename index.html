@@ -21,7 +21,7 @@ button:disabled{opacity:.45;cursor:default}
 .card{background:#111;color:#fff;border:2px solid var(--ink);border-radius:1rem;padding:1rem;margin:.6rem 0}
 .crew{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem;margin:1rem 0}
 .crew div{width:5rem}
-.av{width:3.6rem;height:3.6rem;margin:auto;border:2px solid;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:1.5rem}
+.av{width:4rem;margin:auto}
 #voice{margin-top:1.2rem}#voice:not(:empty){border-top:2px dashed;padding-top:.8rem}
 .row{display:flex;align-items:center;gap:.5rem}.row span{flex:1;text-align:left}.row button{width:3rem}
 .dead{opacity:.5;text-decoration:line-through}
@@ -47,9 +47,11 @@ summary{cursor:pointer;font-family:Outfit,system-ui;font-weight:800}.log b{font-
 .spin{position:fixed;inset:0;z-index:10;display:grid;place-content:center;gap:1rem;background:#111;color:#fff;padding:1.5rem}
 .reel{font:800 2.4rem Outfit,system-ui;border:3px solid #fff;border-radius:1rem;padding:1.2rem;min-width:14rem}.spin button{background:#fff;color:#111}
 .tick{animation:tick .12s}@keyframes tick{from{transform:translateY(-.6rem);opacity:.3}}
+:root{--c0:#6d3fa0;--c1:#b8450f;--c2:#17776b;--c3:#b3202a;--c4:#1d63b0;--c5:#4c7a12;--c6:#8a6a00;--c7:#b02a78;--c8:#0f6f8f;--c9:#7a4a1f;--c10:#3b3fb5;--c11:#a3143f}body.night{--c0:#c9a2f2;--c1:#ff9a5c;--c2:#5fd8c4;--c3:#ff7b7b;--c4:#7fc0ff;--c5:#a9dd62;--c6:#f2d04a;--c7:#ff8fce;--c8:#6fd6f5;--c9:#d9a878;--c10:#a3a8ff;--c11:#ff7ea0}
+.av svg{display:block;width:100%}.dead .av{filter:grayscale(1)}
 </style></head>
 <body><header><svg viewBox="0 0 400 150" aria-hidden="true">
-<circle cx="292" cy="62" r="46" fill="#fff" stroke="#111" stroke-width="3"/>
+<circle cx="292" cy="62" r="46" fill="#ffd447" stroke="#111" stroke-width="3"/>
 <circle cx="310" cy="45" r="8" fill="none" stroke="#111" stroke-width="2"/><circle cx="270" cy="70" r="5" fill="none" stroke="#111" stroke-width="2"/>
 <path fill="#111" d="M0 150V126Q100 96 200 122T400 112V150Z"/>
 <path fill="#111" stroke="#fff" stroke-width="3" stroke-linejoin="round" d="M250 120L262 88L280 70L286 42L297 20L301 40L312 33L306 56L309 80L322 104L342 112L318 118L300 116Z"/>
@@ -97,7 +99,7 @@ const living=()=>Object.keys(P).filter(i=>P[i].a);
 const choose=(skip,list)=>{list.forEach(i=>btn(P[i].n,()=>send({t:i})));if(skip)btn(skip,()=>send({t:""}))};
 function render(){if(!pub)return;gate();scene();spin();drawLog();document.body.className=pub.phase==="night"?"night":"";app.textContent="";
  el("h2","Room "+code);
- if(pub.phase==="lobby"){const ids=Object.keys(P);el("h3",ids.length+" pemain");const g=el("div");g.className="crew";ids.forEach(i=>{const d=document.createElement("div"),a=document.createElement("div"),t=document.createElement("small");a.className="av";a.textContent=P[i].n[0].toUpperCase();t.textContent=P[i].n;d.append(a,t);g.append(d)});
+ if(pub.phase==="lobby"){const ids=Object.keys(P);el("h3",ids.length+" pemain");const g=el("div");g.className="crew";ids.forEach(i=>{const d=document.createElement("div"),a=document.createElement("div"),t=document.createElement("small");a.className="av";a.append(monster(i));t.textContent=P[i].n;d.append(a,t);g.append(d)});
   if(host){setupRoles(ids.length);btn("Mulai game",start);ids.filter(i=>i!==uid).forEach(i=>btn("Keluarkan "+P[i].n,()=>R.child("players/"+i).remove().catch(fail)))}else el("p","Tunggu pembuat room memulai.");return leave()}
  btn(showRole?"Sembunyikan peran":"Lihat peranku",()=>{showRole=!showRole;flip=showRole;render()});
  if(showRole)roleCard();
@@ -152,14 +154,14 @@ const canChat=()=>!!pub&&!!P[uid]&&allowed(uid);
 function drawLog(){if(!pub)return;const box=$("logbox"),bottom=box.hidden||box.scrollHeight-box.scrollTop-box.clientHeight<40;
  box.hidden=$("chat").hidden=false;box.textContent="";add(box,"h3","Log permainan");
  let head="";const group=t=>{if(t!==head)add(box,"h4",head=t)};
- const talk=list=>list.forEach(c=>{const p=add(box,"p",": "+c.t),n=document.createElement("b");n.textContent=c.n;p.prepend(n)});
+ const talk=list=>list.forEach(c=>{const p=add(box,"p",""),n=nameEl(p,c.u,c.n);p.append(": "+c.t)});
  const log=pub.phase==="lobby"?[]:pub.log||[],used=new Set();
  log.forEach(x=>{group(x.t);const c=chat.filter(c=>c.k===x.k&&!used.has(c));c.forEach(y=>used.add(y));talk(c);
-  x.m.trim().split(/(?<=\.)\s+/).forEach(m=>add(add(box,"p",""),"b",m))});
+  x.m.trim().split(/(?<=\.)\s+/).forEach(m=>bold(box,m))});
  const now={lobby:"Lobby",night:"Malam "+pub.night,day:"Siang "+pub.night,hunter:"Hunter beraksi",over:"Selesai"}[pub.phase];
  group(now);talk(chat.filter(c=>!used.has(c)));
- if(pub.phase==="over"){add(add(box,"p",""),"b",pub.msg.trim().split(/(?<=\.)\s+/).pop());pub.roles.split(", ").forEach(r=>add(add(box,"p",""),"b",r))}
- else add(add(box,"p",""),"b",{lobby:"Menunggu game dimulai.",night:"Sedang berjalan: aksi malam.",day:"Sedang berjalan: diskusi dan voting.",hunter:"Menunggu pilihan Hunter."}[pub.phase]);
+ if(pub.phase==="over"){bold(box,pub.msg.trim().split(/(?<=\.)\s+/).pop());pub.roles.split(", ").forEach(r=>bold(box,r))}
+ else bold(box,{lobby:"Menunggu game dimulai.",night:"Sedang berjalan: aksi malam.",day:"Sedang berjalan: diskusi dan voting.",hunter:"Menunggu pilihan Hunter."}[pub.phase]);
  $("msg").disabled=!canChat();$("msg").placeholder=canChat()?"Tulis pesan...":"Chat terkunci";
  if(bottom)box.scrollTop=box.scrollHeight}
 $("chat").onsubmit=e=>{e.preventDefault();const t=$("msg").value.trim();if(!t||!canChat())return;$("msg").value="";
@@ -170,10 +172,27 @@ function spin(){if(!me.gid||pub.phase==="lobby"||pub.phase==="over"||localStorag
  const done=()=>{reel.textContent=mineName;add(o,"button","Siap bermain").onclick=()=>o.remove()};
  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return done();
  const step=()=>{if(wait>380)return done();reel.textContent=names[i++%names.length];reel.classList.remove("tick");void reel.offsetWidth;reel.classList.add("tick");wait*=1.09;setTimeout(step,wait)};step()}
+const FILL=["#9b6bc9","#f07a32","#3fbfae","#d93a42","#4a97e0","#8cc63f","#f2c618","#e765ad","#35b5d8","#b98150","#7378e0","#e0486f"];
+const tone=i=>Math.max(0,Object.keys(P).sort().indexOf(i))%12;
+function monster(id){const k=tone(id),c=FILL[k],ink='stroke="#222" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"';
+ const top=[`<path ${ink} fill="#ffd447" d="M22 24Q10 16 15 4Q20 15 32 18ZM58 24Q70 16 65 4Q60 15 48 18Z"/>`,
+  `<path ${ink} fill="none" d="M30 22L22 8M50 22L58 8"/><circle ${ink} fill="#ffd447" cx="22" cy="7" r="5"/><circle ${ink} fill="#ffd447" cx="58" cy="7" r="5"/>`,
+  `<path ${ink} fill="#f07a32" d="M20 24L26 8L34 20L40 4L46 20L54 8L60 24Z"/>`][k%3];
+ const eye=(x,r)=>`<circle ${ink} fill="#fff" cx="${x}" cy="31" r="${r}"/><circle fill="#222" cx="${x+1}" cy="32" r="${r/2.4}"/>`;
+ const d=document.createElement("div");
+ d.innerHTML=`<svg viewBox="0 0 80 90" aria-hidden="true">${top}<ellipse ${ink} fill="${c}" cx="27" cy="79" rx="10" ry="6"/><ellipse ${ink} fill="${c}" cx="53" cy="79" rx="10" ry="6"/><text x="40" y="74" text-anchor="middle" font-family="Outfit,system-ui" font-weight="800" font-size="76" fill="${c}" paint-order="stroke" stroke="#222" stroke-width="5"></text>${k%4===3?eye(40,11):eye(31,8)+eye(49,8)}<path ${ink} fill="#fff" d="M33 45Q40 52 47 45L43 47L41 52L39 48Z"/></svg>`;
+ d.querySelector("text").textContent=Array.from(P[id].n)[0].toUpperCase();return d.firstChild}
+const nameEl=(box,id,text)=>{const b=add(box,"b",text);b.style.color=`var(--c${tone(id)})`;return b};
+function bold(box,text){const b=add(add(box,"p",""),"b","");
+ const ids=Object.keys(P).sort((x,y)=>P[y].n.length-P[x].n.length);
+ const esc=t=>t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+ if(!ids.length)return b.append(text);
+ const re=new RegExp("(?<![\\p{L}\\p{N}])("+ids.map(i=>esc(P[i].n)).join("|")+")(?![\\p{L}\\p{N}])","u");
+ text.split(re).forEach((part,n)=>{if(n%2)nameEl(b,ids.find(i=>P[i].n===part),part);else b.append(part)})}
 function roster(){const ids=Object.keys(P);
  for(const [title,live] of [["Masih bermain",true],["Sudah mati",false]]){const list=ids.filter(i=>!!P[i].a===live);
   el("h3",title+" ("+list.length+")");const g=el("div");g.className="crew";
-  list.forEach(i=>{const d=document.createElement("div"),a=document.createElement("div"),t=document.createElement("small");if(!live){d.className="dead";if(!fallen.has(i)){fallen.add(i);d.className="dead fall"}}a.className="av";a.textContent=P[i].n[0].toUpperCase();t.textContent=P[i].n+(i===uid?" (kamu)":"")+(!live&&P[i].r?" · "+P[i].r:"");d.append(a,t);g.append(d)})}}
+  list.forEach(i=>{const d=document.createElement("div"),a=document.createElement("div"),t=document.createElement("small");if(!live){d.className="dead";if(!fallen.has(i)){fallen.add(i);d.className="dead fall"}}a.className="av";a.append(monster(i));t.textContent=P[i].n+(i===uid?" (kamu)":"")+(!live&&P[i].r?" · "+P[i].r:"");d.append(a,t);g.append(d)})}}
 function start(){const ids=Object.keys(P),n=ids.length;if(!COMP[n])return alert("Butuh 4-12 pemain");
  let c=COMP[n];
  if(custom){picks.W=Math.min(picks.W,Math.floor((n-1)/2));if(total()>n)return alert("Peran lebih banyak dari pemain");
