@@ -58,7 +58,7 @@ summary{cursor:pointer;font-family:Outfit,system-ui;font-weight:800}.log b{font-
 <g fill="#fff" stroke="#111" stroke-width="3"><path d="M42 126q0-32 22-32t22 32zM94 122q0-24 17-24t17 24z"/><circle cx="64" cy="82" r="17"/><circle cx="111" cy="89" r="13"/></g>
 <g fill="#111"><circle cx="58" cy="81" r="3"/><circle cx="71" cy="81" r="3"/><circle cx="107" cy="88" r="2"/><circle cx="116" cy="88" r="2"/></g>
 </svg></header>
-<div id="app">Menyambungkan...</div><div id="logbox" class="log" hidden></div><form id="chat" hidden><input id="msg" maxlength="200" autocomplete="off" aria-label="Pesan"><button>Kirim pesan</button></form><div id="voice"></div>
+<div id="app">Menyambungkan...</div><div id="logbox" class="log" hidden></div><form id="chat" hidden><input id="msg" maxlength="200" autocomplete="off" aria-label="Pesan"><button>Kirim pesan</button></form><div id="roster"></div><div id="voice"></div><div id="foot"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -73,8 +73,8 @@ const cfg={
 const COMP={4:"WSVV",5:"WSBVV",6:"WMSBVV",7:"WWSBVVV",8:"WWSBHVVV",9:"WWMSBHVVV",10:"WWMSBHXVVV",11:"WWWSBHXVVVV",12:"WWWSBHXYVVVV"};
 const NAME={W:"Werewolf",M:"Minion",S:"Seer",B:"Bodyguard",H:"Hunter",X:"Witch",Y:"Mayor",V:"Villager"};
 const app=document.getElementById("app");
-let uid,R,code,host=false,pub=null,P={},me={},mine={},acts={},G=null,showRole=false;
-const el=(t,x)=>{const e=document.createElement(t);if(x)e.textContent=x;app.append(e);return e};
+let target=app,uid,R,code,host=false,pub=null,P={},me={},mine={},acts={},G=null,showRole=false;
+const el=(t,x)=>{const e=document.createElement(t);if(x)e.textContent=x;target.append(e);return e};
 const btn=(x,f)=>{const b=el("button",x);b.onclick=f;if(/^(Mulai game|Buat room|Main lagi|Kirim)/.test(x))b.className="main"};
 const fail=e=>alert("Gagal: "+e.message);
 firebase.initializeApp(cfg);const db=firebase.database();
@@ -97,7 +97,7 @@ const fix=()=>{G.d=G.d||{};G.q=G.q||[]};
 const send=data=>R.child("act/"+uid).set({k:pub.k,...data}).catch(fail);
 const living=()=>Object.keys(P).filter(i=>P[i].a);
 const choose=(skip,list)=>{list.forEach(i=>btn(P[i].n,()=>send({t:i})));if(skip)btn(skip,()=>send({t:""}))};
-function render(){if(!pub)return;gate();scene();spin();drawLog();document.body.className=pub.phase==="night"?"night":"";app.textContent="";
+function render(){if(!pub)return;gate();scene();spin();drawLog();document.body.className=pub.phase==="night"?"night":"";app.textContent="";document.getElementById("roster").textContent=document.getElementById("foot").textContent="";
  el("h2","Room "+code);
  if(pub.phase==="lobby"){const ids=Object.keys(P);el("h3",ids.length+" pemain");const g=el("div");g.className="crew";ids.forEach(i=>{const d=document.createElement("div"),a=document.createElement("div"),t=document.createElement("small");a.className="av";a.append(monster(i));t.textContent=P[i].n;d.append(a,t);g.append(d)});
   if(host){setupRoles(ids.length);btn("Mulai game",start);ids.filter(i=>i!==uid).forEach(i=>btn("Keluarkan "+P[i].n,()=>R.child("players/"+i).remove().catch(fail)))}else el("p","Tunggu pembuat room memulai.");return leave()}
@@ -116,12 +116,13 @@ function render(){if(!pub)return;gate();scene();spin();drawLog();document.body.c
    btn("Kirim",()=>send({h:h?h.value:"",p:p?p.value:""}))}
   else{el("p",{W:"Pilih korban",S:"Cek siapa?",B:"Lindungi siapa?"}[me.r]||"Siapa yang kamu curigai?");
    choose(null,me.r==="B"?living().filter(i=>i!==me.guard):me.r==="W"?others.filter(i=>!(me.ids||"").includes(i)):others)}}
- roster();
+ target=document.getElementById("roster");roster();target=app;
  if(host&&pub.phase==="over")btn("Main lagi (room ini)",again);
+ target=document.getElementById("foot");
  if(host&&pub.phase!=="over")btn("Batalkan game, kembali ke lobby",()=>{if(confirm("Batalkan game ini?"))again()});
  if(host&&pub.phase!=="over")btn("Paksa lanjut (host)",()=>tick(true));
  leave()}
-function leave(){btn("Keluar room",()=>{if(confirm("Keluar dari room?")){const done=()=>{delete localStorage.wwRoom;location.reload()};pub.phase==="lobby"?R.child("players/"+uid).remove().then(done,done):done()}})}
+function leave(){target=document.getElementById("foot");btn("Keluar room",()=>{if(confirm("Keluar dari room?")){const done=()=>{delete localStorage.wwRoom;location.reload()};pub.phase==="lobby"?R.child("players/"+uid).remove().then(done,done):done()}});target=app}
 let custom=false,picks={W:1,S:1,M:0,B:0,H:0,X:0,Y:0};
 const total=()=>Object.values(picks).reduce((a,b)=>a+b,0);
 const count=c=>Object.keys(NAME).map(r=>[r,[...c].filter(x=>x===r).length]).filter(x=>x[1]).map(([r,n])=>NAME[r]+" "+n).join(", ");
