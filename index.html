@@ -47,7 +47,7 @@ summary{cursor:pointer;font-family:Outfit,system-ui;font-weight:800}.log b{font-
 .spin{position:fixed;inset:0;z-index:10;display:grid;place-content:center;gap:1rem;background:#111;color:#fff;padding:1.5rem}
 .reel{font:800 2.4rem Outfit,system-ui;border:3px solid #fff;border-radius:1rem;padding:1.2rem;min-width:14rem}.spin button{background:#fff;color:#111}
 .tick{animation:tick .12s}@keyframes tick{from{transform:translateY(-.6rem);opacity:.3}}
-:root{--c0:#6d3fa0;--c1:#b8450f;--c2:#17776b;--c3:#b3202a;--c4:#1d63b0;--c5:#4c7a12;--c6:#8a6a00;--c7:#b02a78;--c8:#0f6f8f;--c9:#7a4a1f;--c10:#3b3fb5;--c11:#a3143f}body.night{--c0:#c9a2f2;--c1:#ff9a5c;--c2:#5fd8c4;--c3:#ff7b7b;--c4:#7fc0ff;--c5:#a9dd62;--c6:#f2d04a;--c7:#ff8fce;--c8:#6fd6f5;--c9:#d9a878;--c10:#a3a8ff;--c11:#ff7ea0}
+:root{--c0:#6d3fa0;--c1:#b8450f;--c2:#17776b;--c3:#b3202a;--c4:#1d63b0;--c5:#4c7a12;--c6:#8a6a00;--c7:#b02a78;--c8:#0f6f8f;--c9:#7a4a1f;--c10:#3b3fb5;--c11:#a3143f;--c12:#5b5b00;--c13:#00695c;--c14:#8e24aa;--c15:#bf360c;--c16:#2e5a9e;--c17:#6d4c41;--c18:#546e2f;--c19:#9c27b0}body.night{--c0:#c9a2f2;--c1:#ff9a5c;--c2:#5fd8c4;--c3:#ff7b7b;--c4:#7fc0ff;--c5:#a9dd62;--c6:#f2d04a;--c7:#ff8fce;--c8:#6fd6f5;--c9:#d9a878;--c10:#a3a8ff;--c11:#ff7ea0;--c12:#e6e66a;--c13:#4db6ac;--c14:#e1a0f0;--c15:#ff8a65;--c16:#90b4f0;--c17:#c8ab9f;--c18:#b8d38a;--c19:#f0a0ff}
 .av svg{display:block;width:100%}.dead .av{filter:grayscale(1)}
 .win{position:fixed;inset:0;z-index:11;overflow:hidden;background:#ffd447;color:#111;font-family:Outfit,system-ui;animation:shake .5s .9s 3}
 .win.wolf{background:#14060a;color:#fff}
@@ -62,8 +62,8 @@ summary{cursor:pointer;font-family:Outfit,system-ui;font-weight:800}.log b{font-
 .claw{left:-20%;width:140%;height:.6rem;background:#fff;border-radius:50%;animation:slash .5s ease-out both}
 .paw{width:2.4rem;height:2.4rem;animation:stamp .4s both}
 .bit{top:-1rem;width:.6rem;height:1rem;animation:drop 3s ease-in both}
-.cast{left:0;right:0;bottom:14%;display:flex;justify-content:center;flex-wrap:wrap}.cast .av{position:static;width:4rem;animation:hop .6s 6 alternate}
-.flee{left:100%;bottom:6%;width:3rem;animation:flee 3s 1s ease-in both}
+.cast{left:0;right:0;bottom:14%;display:flex;justify-content:center;flex-wrap:wrap}
+.flee{left:100%;bottom:6%;width:4rem;animation:flee 3s 1s ease-in both}
 .win button{left:10%;bottom:2%;width:80%;background:#fff;color:#111}
 @keyframes slam{from{transform:scale(5) rotate(-15deg);opacity:0}}@keyframes shake{25%{transform:translate(-8px,4px)}75%{transform:translate(8px,-4px)}}
 @keyframes turn2{to{transform:rotate(120deg)}}@keyframes moon{from{transform:translateY(100vh) scale(.2)}}
@@ -77,24 +77,48 @@ summary{cursor:pointer;font-family:Outfit,system-ui;font-weight:800}.log b{font-
 .talk .av{animation:talk .35s infinite alternate;border-radius:50%;box-shadow:0 0 0 .3rem #3fbfae,0 0 0 .6rem #3fbfae55}
 .talk .mouth{animation:mouth .18s infinite alternate;transform-origin:40px 45px}.mute{filter:grayscale(1);opacity:.55}
 @keyframes talk{to{transform:scale(1.15)}}@keyframes mouth{to{transform:scaleY(2)}}
-.die{position:fixed;inset:0;z-index:12;overflow:hidden;background:#17121f;color:#fff;font:800 1.5rem Outfit,system-ui}
-.die>*{position:absolute}.die .victim{left:50%;top:34%;width:7rem;margin-left:-3.5rem}.victim svg{display:block;width:100%}
-.die p{left:1rem;right:1rem;bottom:20%}.die button{bottom:2%;left:10%;width:80%;background:#fff;color:#111}
-.die .watch{left:0;right:0;bottom:11%;display:flex;justify-content:center}.watch div{width:2.4rem}
-.die .post{left:calc(50% - 7rem);top:16%;width:10rem;height:45%;border-left:.8rem solid #b98150;border-top:.8rem solid #b98150}
-.die .rope{left:50%;top:18%;width:.3rem;height:16%;background:#d9c08a}
-.vote .victim{animation:lift 1.4s .6s both,gray .2s 2s forwards}.vote .rope{animation:lift 1.4s .6s both}
-.die .ghost{left:50%;top:32%;font-size:0;width:3rem;height:4rem;margin-left:-1.5rem;border-radius:50% 50% 30% 30%;background:#fff9;opacity:0;animation:ghost 1.2s 2s}
-.die .wolfimg{left:50%;top:6%;width:13rem;margin-left:-6.5rem;filter:drop-shadow(0 0 6px #d93a42);animation:appear 1s .3s both}
-.wolf-d{animation:shake .25s 1.3s 3}.wolf-d .victim,.hunter .victim{animation:tip .4s 1.6s forwards}
-.die .flash{inset:0;background:#fff;opacity:0;animation:flash .4s 1.5s}
-.die .aim{left:50%;top:34%;width:8rem;height:8rem;margin-left:-4rem;border:.3rem solid #d93a42;border-radius:50%;animation:aim 1.4s both}
-.poison .victim{animation:gray 1.5s 1s forwards,fade 1s 2.2s forwards}
-.die .puff{top:60%;width:4rem;height:4rem;border-radius:50%;background:#9b6bc9aa;animation:puff 2s both}
-@keyframes lift{to{transform:translateY(-2.5rem)}}@keyframes gray{to{filter:grayscale(1)}}@keyframes ghost{30%{opacity:1}to{transform:translateY(-14rem)}}
-@keyframes appear{from{opacity:0;transform:scale(.5)}}@keyframes tip{to{transform:rotate(80deg) translateX(2rem);filter:grayscale(1)}}
-@keyframes flash{30%{opacity:1}}@keyframes aim{from{transform:scale(3);opacity:0}}@keyframes fade{to{opacity:.15}}@keyframes puff{from{transform:scale(0)}to{transform:translateY(-12rem) scale(2);opacity:0}}
-@media(prefers-reduced-motion:reduce){.die .flash,.die .puff,.die .ghost{display:none}}
+.tag{text-align:center}.tag svg{display:block;width:100%}.tag b{display:block;background:#fff;color:#111;border:2px solid;border-radius:1rem;font:800 .72rem Outfit,system-ui;padding:0 .35rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.die{position:fixed;inset:0;z-index:12;overflow:hidden;color:#fff;background:linear-gradient(#0d0b22,#2b2357);font:800 1.1rem Outfit,system-ui;animation:in .3s}
+.die>*{position:absolute}.die svg{display:block;width:100%;height:100%}
+.sky{inset:0 0 40%;background:radial-gradient(#fff 1px,transparent 2px) 0 0/53px 47px,radial-gradient(#fff8 1px,transparent 2px) 20px 30px/37px 61px;animation:twinkle 1s 4 alternate}
+.orb{right:8%;top:24%;width:4.5rem;height:4.5rem;border-radius:50%;background:#ffe9a8;box-shadow:0 0 3rem #ffe9a888;animation:rise 1.5s}
+.hill{left:-30%;right:-30%;top:58%;bottom:-40%;border-radius:50%;background:#0b0914}
+.die .actor{left:50%;top:38%;width:8rem;margin-left:-4rem;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+.die .stamp{left:50%;top:9%;transform:translateX(-50%) rotate(-8deg);white-space:nowrap;border:.3rem solid;border-radius:.6rem;padding:.1rem .8rem;font-size:clamp(1.6rem,8vw,2.6rem);color:#ff5a67;animation:stamp2 .45s 2.5s both}
+.die p{left:1rem;right:1rem;top:64%;text-align:center;margin:0;animation:in .4s 2.8s both}.die button{bottom:1%;left:10%;width:80%;background:#fff;color:#111}
+.watch{left:0;right:0;bottom:4.5rem;display:flex;flex-wrap:wrap;justify-content:center;gap:.2rem}.watch .tag{width:2.8rem;animation:gasp .25s 2.2s 4 alternate}
+.vote{background:linear-gradient(#3a1c5c,#e0723c)}.spot{left:50%;top:0;width:18rem;height:65%;margin-left:-9rem;background:linear-gradient(#fff5,#fff0);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%)}
+.post{left:calc(50% - 7rem);top:22%;width:9rem;height:38%;border-left:.8rem solid #8a5a2b;border-top:.8rem solid #8a5a2b}
+.rope{left:50%;top:23%;width:.3rem;height:16%;background:#e8d29a;transform-origin:top;animation:short 1.2s .9s both}
+.vote .actor{animation:pop .6s,hoist 1.4s .9s both,dull .3s 2.2s forwards}
+.die .ghost{left:50%;top:32%;width:6rem;margin-left:-3rem;opacity:0;filter:brightness(3) grayscale(1);animation:float 2s 2.3s}
+.eyes{left:62%;top:44%;width:.9rem;height:.6rem;border-radius:50%;background:#ffd447;box-shadow:2rem 0 #ffd447,0 0 1rem .3rem #ffd447;animation:blink 1.2s .2s both}
+.beast2{right:-4%;top:30%;width:11rem;filter:drop-shadow(0 0 8px #d93a42);animation:lunge .7s 1.1s cubic-bezier(.2,1.4,.4,1) both}
+.wolf .actor{animation:pop .6s,cower .1s 1s 6 alternate,down .5s 1.9s forwards}.die.wolf,.die.hunter{animation:in .3s,shake .15s 1.8s 4}
+.slash{inset:18% 8% 30%}.slash path{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 0 3px #ff2d3f);stroke-dasharray:1;stroke-dashoffset:1;animation:draw .2s forwards}
+.red{inset:0;background:radial-gradient(transparent 40%,#b3001b);opacity:0;animation:hit .9s 1.9s}
+.none .beast2{right:auto;left:0;animation:run 2.4s .3s both}
+.poison{background:linear-gradient(#10240f,#3c2a5e)}.bottle{left:58%;top:24%;width:3rem;height:4.5rem;animation:tipb 1s .4s both}
+.puff{top:62%;width:2rem;height:2rem;border-radius:50%;background:#8cc63fbb;animation:bubble 2s both}
+.poison .actor{animation:pop .6s,sick 1.4s 1.2s forwards,down .8s 2.6s forwards}
+.aim{left:50%;top:38%;width:8rem;height:8rem;margin-left:-4rem;border-radius:50%;border:.25rem solid #ff5a67;background:linear-gradient(#ff5a67,#ff5a67) center/100% 2px no-repeat,linear-gradient(#ff5a67,#ff5a67) center/2px 100% no-repeat;animation:seek 1.5s .2s both}
+.flash{inset:0;background:#fff;opacity:0;animation:hit .35s 1.7s}.crack{inset:25% 0 25%;opacity:0;animation:in .1s 1.8s forwards}.crack path{stroke:#fff;fill:none}
+.hunter .actor{animation:pop .6s,down .4s 1.8s forwards}
+.scene::after{content:"";position:absolute;left:-30%;right:-30%;top:74%;bottom:-40%;border-radius:50%;background:#2b235788}
+.scene.night{background:radial-gradient(#fff 1px,transparent 2px) 0 0/47px 53px,linear-gradient(#0d0b22,#2b2357)}.scene.day{background:linear-gradient(#8fd3ff,#ffe9a8)}
+.boom{width:.5rem;height:.5rem;border-radius:50%;box-shadow:0 -3rem,0 3rem,3rem 0,-3rem 0,2rem 2rem,-2rem 2rem,2rem -2rem,-2rem -2rem;animation:boom 1s both}
+@keyframes in{from{opacity:0}}@keyframes twinkle{to{opacity:.4}}@keyframes pop{from{transform:scale(0)}}
+@keyframes stamp2{from{transform:translateX(-50%) scale(4) rotate(20deg);opacity:0}}@keyframes gasp{to{transform:translateY(-.5rem)}}
+@keyframes short{to{transform:scaleY(.6)}}@keyframes hoist{40%{transform:translateY(-3.5rem) rotate(10deg)}70%{transform:translateY(-3.5rem) rotate(-8deg)}to{transform:translateY(-3.5rem)}}
+@keyframes dull{to{filter:grayscale(1)}}@keyframes float{20%{opacity:.8}to{transform:translate(2rem,-16rem) rotate(20deg);opacity:0}}
+@keyframes blink{0%{opacity:0}30%,60%,100%{opacity:1}45%{opacity:0}}@keyframes lunge{from{transform:translateX(120vw) rotate(-20deg)}}
+@keyframes cower{to{transform:translateX(.3rem)}}@keyframes down{to{transform:translateY(2rem) rotate(-85deg);filter:grayscale(1)}}
+@keyframes draw{to{stroke-dashoffset:0}}@keyframes hit{25%{opacity:1}}@keyframes run{from{transform:translateX(-12rem)}to{transform:translateX(120vw)}}
+@keyframes tipb{to{transform:rotate(-130deg)}}@keyframes bubble{from{transform:scale(0)}to{transform:translateY(-16rem) scale(1.8);opacity:0}}
+@keyframes sick{to{filter:hue-rotate(90deg) saturate(2)}}@keyframes seek{from{transform:translate(-40vw,-30vh) scale(2)}50%{transform:translate(30vw,5vh)}}
+@keyframes boom{from{transform:scale(0)}to{transform:scale(1.6);opacity:0}}
+.cast .tag{width:4.5rem;animation:hop .6s 6 alternate}.spin .tag{width:6rem;margin:auto}
+@media(prefers-reduced-motion:reduce){.flash,.puff,.red,.ghost,.boom{display:none}.slash path{stroke-dashoffset:0}}
 </style></head>
 <body><header><svg viewBox="0 0 400 150" aria-hidden="true">
 <circle cx="292" cy="62" r="46" fill="#ffd447" stroke="#111" stroke-width="3"/>
@@ -118,7 +142,8 @@ const cfg={
   projectId: "werewolf-app-d2948",
   appId: "1:88914058399:web:4ebcf1e5ae8c378cda56aa"
 };
-const COMP={4:"WSVV",5:"WSBVV",6:"WMSBVV",7:"WWSBVVV",8:"WWSBHVVV",9:"WWMSBHVVV",10:"WWMSBHXVVV",11:"WWWSBHXVVVV",12:"WWWSBHXYVVVV"};
+const TURN=[]; // isi {urls,username,credential} dari penyedia TURN bila suara gagal tersambung
+const COMP={4:"WSVV",5:"WSBVV",6:"WMSBVV",7:"WWSBVVV",8:"WWSBHVVV",9:"WWMSBHVVV",10:"WWMSBHXVVV",11:"WWWSBHXVVVV",12:"WWWSBHXYVVVV",13:"WWWSBHXYTVVVV",14:"WWWMSBHXYTVVVV",15:"WWWMSBHXYTLVVVV",16:"WWWWSBHXYTLVVVVV",17:"WWWWMSBHXYTLVVVVV",18:"WWWWMSBHXYTLVVVVVV",19:"WWWWWSBHXYTLVVVVVVV",20:"WWWWWMSBHXYTLVVVVVVV"};
 const NAME={W:"Werewolf",M:"Minion",S:"Seer",B:"Bodyguard",H:"Hunter",X:"Witch",Y:"Mayor",V:"Villager",T:"Tough Guy",L:"Lycan"};
 const app=document.getElementById("app");
 let target=app,uid,R,code,host=false,pub=null,P={},me={},mine={},acts={},G=null,showRole=false;
@@ -132,23 +157,34 @@ function home(){app.textContent="";el("h1","Werewolf Online");
  const go=async make=>{const name=n.value.trim();if(!name)return alert("Isi nama dulu");
   const k=make?Math.random().toString(36).slice(2,6).toUpperCase():c.value.trim().toUpperCase();if(!k)return alert("Isi kode room");
   const r=db.ref("rooms/"+k);
-  try{if(make)await r.set({host:uid,pub:{phase:"lobby",k:0}});await r.child("players/"+uid).set({n:name,a:true});localStorage.wwRoom=k;localStorage.wwName=name;enter(k)}catch(e){fail(e)}};
+  try{if(make){const old=localStorage.wwHost;if(old)await db.ref("rooms/"+old).remove().catch(()=>{});await r.set({host:uid,pub:{phase:"lobby",k:0}});localStorage.wwHost=k}
+   const phase=(await r.child("pub/phase").once("value")).val();if(!phase)return alert("Room tidak ditemukan");
+   const ps=(await r.child("players").once("value")).val()||{},same=Object.keys(ps).find(i=>i!==uid&&ps[i].n.toLowerCase()===name.toLowerCase());
+   if(!ps[uid]&&phase!=="lobby"){if(!same)return alert("Game sedang berjalan. Pakai nama yang sama persis untuk masuk lagi.");await r.child("join/"+uid).set(ps[same].n)}
+   else{if(same)return alert("Nama sudah dipakai");if(phase==="lobby")await r.child("players/"+uid).set({n:name,a:true})}
+   localStorage.wwRoom=k;localStorage.wwName=name;enter(k)}catch(e){fail(e)}};
  btn("Gabung room",()=>go(false));btn("Buat room baru",()=>go(true))}
 async function enter(k){code=k;R=db.ref("rooms/"+k);
  host=(await R.child("host").once("value")).val()===uid;
  if(host){G=(await R.child("g").once("value")).val();if(G)fix()}
  const on=(path,f)=>R.child(path).on("value",s=>{f(s.val());render();if(host)tick()},fail);
- on("players",v=>P=v||{});on("pub",v=>pub=v);on("secret/"+uid,v=>me=v||{});on("act/"+uid,v=>mine=v||{});
- if(host)on("act",v=>acts=v||{});
+ on("players",v=>P=v||{});on("pub",v=>{if(!v&&pub){delete localStorage.wwRoom;return location.reload()}pub=v});on("secret/"+uid,v=>me=v||{});on("act/"+uid,v=>mine=v||{});
+ if(host){on("act",v=>acts=v||{});on("join",v=>joins=v||{});awake();document.addEventListener("visibilitychange",awake)}
  initVoice();R.child("chat").limitToLast(100).on("value",x=>{chat=Object.values(x.val()||{});drawLog()},fail)}
 const fix=()=>{G.d=G.d||{};G.q=G.q||[]};
 const send=data=>R.child("act/"+uid).set({k:pub.k,...data}).catch(fail);
 const living=()=>Object.keys(P).filter(i=>P[i].a);
-const choose=(skip,list)=>{list.forEach(i=>btn(P[i].n,()=>send({t:i})));if(skip)btn(skip,()=>send({t:""}))};
+let sel={k:0};
+const choose=(skip,list)=>{if(sel.k!==pub.k)sel={k:pub.k};const opts=list.map(i=>[i,P[i].n]);if(skip)opts.push(["",skip]);
+ opts.forEach(([v,t])=>{const b=el("button",(sel.t===v?"✓ ":"")+t);b.setAttribute("aria-pressed",sel.t===v);b.onclick=()=>{sel.t=v;render()}});
+ const go=el("button","Kirim");go.className="main";go.disabled=!opts.some(o=>o[0]===sel.t);go.onclick=()=>send({t:sel.t})};
+const cancel=()=>{const locked=pub.phase==="night"&&(me.r==="S"||me.r==="W");if(!locked)btn("Batalkan pilihan",()=>R.child("act/"+uid).remove().catch(fail))};
+const wsel={};
 function render(){if(!pub)return;gate();scene();spin();drawLog();document.body.className=pub.phase==="night"?"night":"";app.textContent="";document.getElementById("roster").textContent=document.getElementById("foot").textContent="";
  el("h2","Room "+code);
+ if(pub.phase!=="lobby"&&!P[uid]){el("p","Menunggu host mengizinkan kamu masuk lagi.");return leave()}
  if(pub.phase==="lobby"){const ids=Object.keys(P);el("h3",ids.length+" pemain");const g=el("div");g.className="crew";ids.forEach(i=>g.append(face(i)));
-  if(host){setupRoles(ids.length);const c=buildSetup(ids.length);if(c!==(pub.setup||""))setTimeout(()=>R.child("pub/setup").set(c).catch(fail));btn("Mulai game",start);ids.filter(i=>i!==uid).forEach(i=>btn("Keluarkan "+P[i].n,()=>R.child("players/"+i).remove().catch(fail)))}else el("p","Tunggu pembuat room memulai.");roleList();return leave()}
+  if(host){setupRoles(ids.length);const c=buildSetup(ids.length);if(c!==(pub.setup||""))setTimeout(()=>R.child("pub/setup").set(c).catch(fail));btn("Mulai game",start);ids.filter(i=>i!==uid).forEach(i=>btn("Keluarkan "+P[i].n,()=>R.child("players/"+i).remove().catch(fail)))}else el("p","Tunggu pembuat room memulai.");roleList();if(host){target=document.getElementById("foot");btn("Hapus room",removeRoom)}return leave()}
  btn(showRole?"Sembunyikan peran":"Lihat peranku",()=>{showRole=!showRole;flip=showRole;render()});
  if(showRole)roleCard();
  const alive=P[uid]&&P[uid].a,others=living().filter(i=>i!==uid),sent=pub.phase==="night"&&me.r==="W"?pack().agreed:mine.k===pub.k;
@@ -156,20 +192,22 @@ function render(){if(!pub)return;gate();scene();spin();drawLog();document.body.c
  else if(pub.phase==="hunter"){el("h3","Hunter beraksi");if(pub.hunter===uid)sent?el("p","Terkirim."):choose(null,others);else el("p","Menunggu Hunter.")}
  else{el("h3",pub.phase==="night"?"Malam "+pub.night:"Siang: diskusi dan voting");
   if(!alive)el("p","Kamu sudah mati. Diam dan tonton.");
-  else if(sent){el("p","Terkirim. Menunggu pemain lain.");waiting()}
+  else if(sent){el("p","Terkirim. Menunggu pemain lain.");cancel();waiting()}
   else if(pub.phase==="night"&&me.r==="W")packPanel();
   else if(pub.phase==="day")choose("Tidak ada yang di-vote",others);
   else if(me.r==="X"&&(me.heal||me.poison)){
-   const sel=(label,list)=>{el("p",label);const s=el("select");[["","Tidak dipakai"],...list.map(i=>[i,P[i].n])].forEach(([v,t])=>s.add(new Option(t,v)));return s};
+   const sel=(label,list)=>{el("p",label);const s=el("select");[["","Tidak dipakai"],...list.map(i=>[i,P[i].n])].forEach(([v,t])=>s.add(new Option(t,v)));const key=pub.k+label;s.value=list.includes(wsel[key])?wsel[key]:"";s.onchange=()=>wsel[key]=s.value;return s};
    const h=me.heal&&sel("Selamatkan (tebak korban)",living()),p=me.poison&&sel("Racuni",others);
    btn("Kirim",()=>send({h:h?h.value:"",p:p?p.value:""}))}
   else{el("p",{W:"Pilih korban",S:"Cek siapa?",B:"Lindungi siapa?"}[me.r]||"Siapa yang kamu curigai?");
    choose(null,me.r==="B"?living().filter(i=>i!==me.guard):me.r==="W"?others.filter(i=>!(me.ids||"").includes(i)):others)}}
- target=document.getElementById("roster");roster();roleList();if(host&&pub.phase==="over")btn("Main lagi (room ini)",again);target=app;
+ target=document.getElementById("roster");roster();if(host&&pub.phase==="over")btn("Main lagi (room ini)",again);target=app;
  target=document.getElementById("foot");
+ if(host){Object.keys(joins).forEach(i=>btn("Izinkan "+joins[i]+" masuk lagi",()=>admit(i)));el("p","Biarkan halaman ini tetap terbuka. Game berjalan di HP kamu.")}
  if(host&&pub.phase!=="over")btn("Batalkan game, kembali ke lobby",()=>{if(confirm("Batalkan game ini?"))again()});
  if(host&&pub.phase!=="over")btn("Paksa lanjut (host)",()=>tick(true));
  leave()}
+function removeRoom(){if(confirm("Hapus room untuk semua pemain?"))R.remove().catch(fail)}
 function leave(){target=document.getElementById("foot");btn("Keluar room",()=>{if(confirm("Keluar dari room?")){const done=()=>{delete localStorage.wwRoom;location.reload()};pub.phase==="lobby"?R.child("players/"+uid).remove().then(done,done):done()}});target=app}
 let custom=false,picks={W:1,S:1,M:0,B:0,H:0,X:0,Y:0,T:0,L:0};
 const total=()=>Object.values(picks).reduce((a,b)=>a+b,0);
@@ -195,18 +233,25 @@ function scene(){if(pub.k===lastK)return;lastK=pub.k;document.querySelectorAll("
  if(pub.phase==="day"){banner();setTimeout(()=>playDeaths(list,k,()=>{}),list.length?1900:0)}
  else playDeaths(list,k,()=>pub.phase==="over"?celebrate():banner())}
 function playDeaths(list,k,done){if(k!==pub.k)return;if(!list.length)return done();
- const[d,...rest]=list,o=add(document.body,"div","");o.className="die "+(d.c==="wolf"||d.c==="none"?"wolf-d":d.c);o.setAttribute("role","status");
- const part=c=>{const e=add(o,"div","");e.className=c;return e},claws=()=>[34,42,50].forEach((t,n)=>{const c=part("claw");Object.assign(c.style,{top:t+"%",animationDelay:1.3+n*.12+"s"})});
- if(d.c==="wolf"||d.c==="none"){const w=add(o,"img","");w.className="wolfimg";w.alt="";w.src=document.querySelector("header image").getAttribute("href")}
- if(d.c==="vote"){part("post");part("rope")}
- if(d.i)part("victim").append(monster(d.i));
- if(d.c==="vote"){part("ghost");const g=part("watch");living().filter(i=>i!==d.i).forEach(i=>g.append(monster(i)))}
- if(d.c==="wolf"||d.c==="none")claws();
- if(d.c==="hunter"){part("aim");part("flash")}
- if(d.c==="poison")for(let n=0;n<7;n++)Object.assign(part("puff").style,{left:15+n*11+"%",animationDelay:n*.18+"s"});
- add(o,"p",d.c==="none"?"Semua selamat":P[d.i].n+{wolf:" diterkam semalam",poison:" diracun semalam",hunter:" ditembak Hunter",vote:" dieksekusi ("+d.s+")"}[d.c]);
+ const[d,...rest]=list,o=add(document.body,"div","");o.className="die "+d.c;o.setAttribute("role","status");
+ const part=(c,css,html)=>{const e=add(o,"div","");e.className=c;Object.assign(e.style,css||{});if(html)e.innerHTML=html;return e};
+ const svg=(box,body)=>`<svg viewBox="${box}" aria-hidden="true">${body}</svg>`;
+ part("sky");part("orb");part("hill");
+ const beast=()=>{const w=add(o,"img","");w.className="beast2";w.alt="";w.src=document.querySelector("header image").getAttribute("href")};
+ const slashes=()=>part("slash",0,svg("0 0 100 100",[0,18,36].map((x,n)=>`<path pathLength="1" d="M${40+x} 8Q${30+x} 50 ${4+x} 92" style="animation-delay:${1.7+n*.1}s"/>`).join("")));
+ const crowd=()=>{const g=part("watch");living().filter(i=>i!==d.i).forEach(i=>g.append(tag(i)))};
+ if(d.c==="vote"){part("spot");part("post");part("rope");crowd()}
+ if(d.i)part("actor").append(tag(d.i));
+ if(d.c==="vote")part("ghost").append(tag(d.i));
+ if(d.c==="wolf"){part("eyes");beast();slashes();part("red")}
+ if(d.c==="none"){beast();slashes();crowd()}
+ if(d.c==="poison"){part("bottle",0,svg("0 0 40 60",'<path d="M14 2h12v14l10 18v20q0 4-4 4H8q-4 0-4-4V34l10-18z" fill="#8cc63f" stroke="#fff" stroke-width="2"/>'));
+  for(let n=0;n<12;n++)part("puff",{left:8+n*7+"%",animationDelay:1+n*.13+"s"})}
+ if(d.c==="hunter"){part("aim");part("flash");part("crack",0,svg("0 0 100 100",'<path d="M50 50L20 8M50 50L88 20M50 50L96 70M50 50L60 98M50 50L6 66"/>'))}
+ part("stamp").textContent={wolf:"DITERKAM",poison:"DIRACUN",hunter:"DITEMBAK",vote:"DIEKSEKUSI",none:"SEMUA SELAMAT"}[d.c];
+ add(o,"p",d.c==="none"?"Malam berlalu tanpa korban.":P[d.i].n+{wolf:" diterkam semalam.",poison:" diracun semalam.",hunter:" ditembak Hunter.",vote:" dieksekusi. Dia "+d.s+"."}[d.c]);
  let over=false;const next=all=>{if(over)return;over=true;o.remove();playDeaths(all?[]:rest,k,done)};
- add(o,"button","Lewati").onclick=()=>next(true);setTimeout(()=>next(false),3400)}
+ add(o,"button","Lewati").onclick=()=>next(true);setTimeout(()=>next(false),4500)}
 function banner(){
  const t={night:"Malam "+pub.night,day:"Pagi tiba",hunter:"Hunter beraksi",over:"Permainan selesai"}[pub.phase];if(!t){fallen.clear();return}
  const d=document.createElement("div");d.className="scene "+(pub.phase==="day"?"day":"night");d.setAttribute("role","status");
@@ -239,13 +284,14 @@ function drawLog(){if(!pub)return;const box=$("logbox"),bottom=box.hidden||box.s
 $("chat").onsubmit=e=>{e.preventDefault();const t=$("msg").value.trim();if(!t||!canChat())return;$("msg").value="";
  R.child("chat").push({u:uid,n:P[uid].n,t,k:pub.k}).catch(fail)};
 function spin(){if(!me.gid||pub.phase==="lobby"||pub.phase==="over"||localStorage.wwSpin==me.gid)return;localStorage.wwSpin=me.gid;
- const o=document.createElement("div");o.className="spin";add(o,"p","Peranmu adalah...");const reel=add(o,"div","?");reel.className="reel";document.body.append(o);
+ const o=document.createElement("div");o.className="spin";add(o,"p","Peranmu adalah...");o.append(tag(uid));const reel=add(o,"div","?");reel.className="reel";document.body.append(o);
  const names=Object.values(NAME),mineName=NAME[me.r];let i=0,wait=60;
  const done=()=>{reel.textContent=mineName;add(o,"button","Siap bermain").onclick=()=>o.remove()};
  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return done();
  const step=()=>{if(wait>380)return done();reel.textContent=names[i++%names.length];reel.classList.remove("tick");void reel.offsetWidth;reel.classList.add("tick");wait*=1.09;setTimeout(step,wait)};step()}
-const FILL=["#9b6bc9","#f07a32","#3fbfae","#d93a42","#4a97e0","#8cc63f","#f2c618","#e765ad","#35b5d8","#b98150","#7378e0","#e0486f"];
-const tone=i=>Math.max(0,Object.keys(P).sort().indexOf(i))%12;
+const FILL=["#9b6bc9","#f07a32","#3fbfae","#d93a42","#4a97e0","#8cc63f","#f2c618","#e765ad","#35b5d8","#b98150","#7378e0","#e0486f","#a3a300","#009688","#b04fc4","#e64a19","#5c85d6","#8d6e63","#7a9a3a","#c94fd8"];
+const tone=i=>Math.max(0,Object.keys(P).sort().indexOf(i))%20;
+function tag(i){const d=document.createElement("div");d.className="tag";d.append(monster(i));add(d,"b",P[i].n).style.borderColor=FILL[tone(i)];return d}
 function face(i,label){const d=document.createElement("div"),a=add(d,"div","");a.className="av";a.append(monster(i));nameEl(d,i,label||P[i].n);return d}
 function monster(id){const k=tone(id),c=FILL[k],ink='stroke="#222" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"';
  const top=[`<path ${ink} fill="#ffd447" d="M22 24Q10 16 15 4Q20 15 32 18ZM58 24Q70 16 65 4Q60 15 48 18Z"/>`,
@@ -263,6 +309,7 @@ function bold(box,text){const b=add(add(box,"p",""),"b","");
  const re=new RegExp("(?<![\\p{L}\\p{N}])("+ids.map(i=>esc(P[i].n)).join("|")+")(?![\\p{L}\\p{N}])","u");
  text.split(re).forEach((part,n)=>{if(n%2)nameEl(b,ids.find(i=>P[i].n===part),part);else b.append(part)})}
 function waiting(){const sudah=i=>i===uid||!!(pub.done&&pub.done[i]);
+ if(pub.phase==="night")return el("p",living().filter(sudah).length+" dari "+living().length+" pemain sudah memilih.");
  for(const [title,yes] of [["Sudah memilih",true],["Belum memilih",false]]){const list=living().filter(i=>sudah(i)===yes);
   el("h4",title+" ("+list.length+")");const g=el("div");g.className="crew";
   list.forEach(i=>g.append(face(i)))}}
@@ -277,8 +324,9 @@ function celebrate(){
  const beast=bit("beast");const pic=add(beast,"img","");pic.src=document.querySelector("header image").getAttribute("href");pic.alt="";
  const team=id=>pub.roles.split(", ").some(r=>r===P[id].n+": Werewolf"||r===P[id].n+": Minion"||(tanner&&r===P[id].n+": Tanner"));
  const ids=Object.keys(P),win=ids.filter(i=>tanner?pub.roles.includes(P[i].n+": Tanner"):team(i)===wolf);
- const cast=bit("cast");win.forEach((i,n)=>{const a=add(cast,"div","");a.className="av";a.style.animationDelay=n*.12+"s";a.append(monster(i))});
- ids.filter(i=>!win.includes(i)).forEach((i,n)=>bit("flee",{animationDelay:1+n*.25+"s"}).append(monster(i)));
+ const cast=bit("cast");win.forEach((i,n)=>{const a=tag(i);a.style.animationDelay=n*.12+"s";cast.append(a)});
+ ids.filter(i=>!win.includes(i)).forEach((i,n)=>bit("flee",{animationDelay:1+n*.25+"s"}).append(tag(i)));
+ if(!wolf)for(let n=0;n<7;n++)bit("boom",{left:8+rnd(80)+"%",top:18+rnd(40)+"%",color:FILL[n],animationDelay:.9+n*.3+"s"});
  if(wolf){[30,45,60].forEach((t,n)=>bit("claw",{top:t+"%",animationDelay:1.1+n*.12+"s"}));
   for(let n=0;n<8;n++)bit("paw",{left:10+n*10+"%",top:(n%2?70:76)-n*7+"%",animationDelay:1.6+n*.2+"s"}).innerHTML='<svg viewBox="0 0 40 40" fill="#d93a42"><ellipse cx="20" cy="28" rx="11" ry="9"/><circle cx="7" cy="17" r="5"/><circle cx="15" cy="8" r="5"/><circle cx="26" cy="8" r="5"/><circle cx="34" cy="17" r="5"/></svg>'}
  else for(let n=0;n<60;n++)bit("bit",{left:rnd(100)+"%",background:FILL[n%12],animationDelay:rnd(2.5)+"s"});
@@ -290,11 +338,18 @@ function packPanel(){const{w,v}=pack(),box=el("div");box.className="pack";add(bo
  w.forEach(i=>{const d=face(i);add(d,"small",P[v[i]]?"→ "+P[v[i]].n:"belum memilih");g.append(d)});
  add(box,"p","Belum sepakat. Semua Werewolf harus memilih orang yang sama.");
  living().filter(i=>!w.includes(i)).forEach(i=>{const n=w.filter(x=>v[x]===i).length,b=add(box,"button",P[i].n+(n?" · "+n+"/"+w.length+" suara":""));if(v[uid]===i)b.className="main";b.onclick=()=>send({t:i})})}
+let joins={};
+async function awake(){if(document.visibilityState==="visible")try{await navigator.wakeLock.request("screen")}catch(e){}}
+async function admit(id){const name=joins[id],old=Object.keys(P).find(i=>P[i].n===name&&i!==uid);if(!old||!G)return R.child("join/"+id).remove();
+ const all=(await R.child("secret").once("value")).val()||{},u={["join/"+id]:null,["players/"+id]:P[old],["players/"+old]:null,["secret/"+old]:null};
+ for(const i in all){const x=all[i];if(x.ids)x.ids=x.ids.split(old).join(id);if(x.guard===old)x.guard=id;u["secret/"+(i===old?id:i)]=x}
+ G.r[id]=G.r[old];delete G.r[old];if(G.d[old]){G.d[id]=true;delete G.d[old]}G.q=G.q.map(i=>i===old?id:i);u.g=G;
+ if(pub.hunter===old)u["pub/hunter"]=id;R.update(u).catch(fail)}
 function roster(){const ids=Object.keys(P);
  for(const [title,live] of [["Masih bermain",true],["Sudah mati",false]]){const list=ids.filter(i=>!!P[i].a===live);
   el("h3",title+" ("+list.length+")");const g=el("div");g.className="crew";
   list.forEach(i=>{const d=face(i,P[i].n+(i===uid?" (kamu)":"")+(!live&&P[i].r?" · "+P[i].r:""));if(!live){d.className="dead";if(!fallen.has(i)){fallen.add(i);d.className="dead fall"}}g.append(d)})}}
-function start(){const ids=Object.keys(P),n=ids.length;if(!COMP[n])return alert("Butuh 4-12 pemain");
+function start(){const ids=Object.keys(P),n=ids.length;if(!COMP[n])return alert("Butuh 4-20 pemain");
  let c=COMP[n];
  if(custom){picks.W=Math.min(picks.W,Math.floor((n-1)/2));if(total()>n)return alert("Peran lebih banyak dari pemain");
   c=Object.keys(picks).map(r=>r.repeat(picks[r])).join("")+"V".repeat(n-total())}
@@ -336,7 +391,7 @@ function tick(force){if(!G||!pub||pub.phase==="lobby"||pub.phase==="over"||G.don
   if(t)u["secret/"+i+"/log/"+G.night]=t});
  const max=Math.max(0,...Object.values(count)),top=Object.keys(count).filter(i=>count[i]===max);
  const v=top[Math.random()*top.length|0];
- if(v&&!(G.night===1&&ids.length<7)){if(v===heal){G.heal=false}else if(v!==saved){if(G.r[v]==="T"&&!G.tough){G.tough=true;u["secret/"+v+"/log/"+G.night]="Kamu diserang Werewolf dan selamat."}else kill(v,"mati","wolf")}}
+ if(v){if(v===heal){G.heal=false}else if(v!==saved){if(G.r[v]==="T"&&!G.tough){G.tough=true;u["secret/"+v+"/log/"+G.night]="Kamu diserang Werewolf dan selamat."}else kill(v,"mati","wolf")}}
  if(poison){G.poison=false;kill(poison,"mati","poison")}
  ids.filter(i=>G.r[i]==="X").forEach(i=>{u["secret/"+i+"/heal"]=G.heal;u["secret/"+i+"/poison"]=G.poison});
  if(!G.msg){G.msg="Tidak ada yang mati.";G.deaths=[{c:"none"}]}G.after="day";next(u)}
@@ -349,7 +404,7 @@ function next(u){const ids=Object.keys(G.r).filter(i=>!G.d[i]);
 function again(){G=null;showRole=false;const u={pub:{phase:"lobby",k:pub.k+1},g:null,act:null,secret:null,chat:null};Object.keys(P).forEach(i=>{u["players/"+i+"/a"]=true;u["players/"+i+"/r"]=null});R.update(u).catch(fail)}
 // ---- suara (WebRTC) ----
 let mic=null,sid="",want=false,on={},opened={},peers={},seen=new Set();
-const box=document.getElementById("voice"),ICE={iceServers:[{urls:"stun:stun.l.google.com:19302"}]};
+const box=document.getElementById("voice"),ICE={iceServers:[{urls:"stun:stun.l.google.com:19302"},...TURN]};
 const allowed=i=>!!pub&&(pub.phase==="lobby"||pub.phase==="over"||(pub.phase!=="night"&&!!(P[i]&&P[i].a)));
 function gate(){if(pub.phase==="night")want=false;
  if(mic){const open=want&&allowed(uid);mic.getTracks()[0].enabled=open;R.child("rtc/open/"+uid).set(open||null)}
