@@ -72,6 +72,29 @@ summary{cursor:pointer;font-family:Outfit,system-ui;font-weight:800}.log b{font-
 @keyframes stamp{from{transform:scale(3);opacity:0}}@keyframes drop{to{transform:translateY(110vh) rotate(900deg)}}
 @keyframes hop{to{transform:translateY(-3rem) rotate(14deg)}}@keyframes flee{to{transform:translateX(-130vw) rotate(-20deg)}}
 @media(prefers-reduced-motion:reduce){.bit,.claw,.flee,.win:not(.wolf) .beast{display:none}}
+.crew b,.pack b{display:block;font:800 .9rem Outfit,system-ui}
+.pack{border:3px solid #d93a42;border-radius:1rem;padding:.6rem;margin:.6rem 0;background:#d93a4222}
+.talk .av{animation:talk .35s infinite alternate;border-radius:50%;box-shadow:0 0 0 .3rem #3fbfae,0 0 0 .6rem #3fbfae55}
+.talk .mouth{animation:mouth .18s infinite alternate;transform-origin:40px 45px}.mute{filter:grayscale(1);opacity:.55}
+@keyframes talk{to{transform:scale(1.15)}}@keyframes mouth{to{transform:scaleY(2)}}
+.die{position:fixed;inset:0;z-index:12;overflow:hidden;background:#17121f;color:#fff;font:800 1.5rem Outfit,system-ui}
+.die>*{position:absolute}.die .victim{left:50%;top:34%;width:7rem;margin-left:-3.5rem}.victim svg{display:block;width:100%}
+.die p{left:1rem;right:1rem;bottom:20%}.die button{bottom:2%;left:10%;width:80%;background:#fff;color:#111}
+.die .watch{left:0;right:0;bottom:11%;display:flex;justify-content:center}.watch div{width:2.4rem}
+.die .post{left:calc(50% - 7rem);top:16%;width:10rem;height:45%;border-left:.8rem solid #b98150;border-top:.8rem solid #b98150}
+.die .rope{left:50%;top:18%;width:.3rem;height:16%;background:#d9c08a}
+.vote .victim{animation:lift 1.4s .6s both,gray .2s 2s forwards}.vote .rope{animation:lift 1.4s .6s both}
+.die .ghost{left:50%;top:32%;font-size:0;width:3rem;height:4rem;margin-left:-1.5rem;border-radius:50% 50% 30% 30%;background:#fff9;opacity:0;animation:ghost 1.2s 2s}
+.die .wolfimg{left:50%;top:6%;width:13rem;margin-left:-6.5rem;filter:drop-shadow(0 0 6px #d93a42);animation:appear 1s .3s both}
+.wolf-d{animation:shake .25s 1.3s 3}.wolf-d .victim,.hunter .victim{animation:tip .4s 1.6s forwards}
+.die .flash{inset:0;background:#fff;opacity:0;animation:flash .4s 1.5s}
+.die .aim{left:50%;top:34%;width:8rem;height:8rem;margin-left:-4rem;border:.3rem solid #d93a42;border-radius:50%;animation:aim 1.4s both}
+.poison .victim{animation:gray 1.5s 1s forwards,fade 1s 2.2s forwards}
+.die .puff{top:60%;width:4rem;height:4rem;border-radius:50%;background:#9b6bc9aa;animation:puff 2s both}
+@keyframes lift{to{transform:translateY(-2.5rem)}}@keyframes gray{to{filter:grayscale(1)}}@keyframes ghost{30%{opacity:1}to{transform:translateY(-14rem)}}
+@keyframes appear{from{opacity:0;transform:scale(.5)}}@keyframes tip{to{transform:rotate(80deg) translateX(2rem);filter:grayscale(1)}}
+@keyframes flash{30%{opacity:1}}@keyframes aim{from{transform:scale(3);opacity:0}}@keyframes fade{to{opacity:.15}}@keyframes puff{from{transform:scale(0)}to{transform:translateY(-12rem) scale(2);opacity:0}}
+@media(prefers-reduced-motion:reduce){.die .flash,.die .puff,.die .ghost{display:none}}
 </style></head>
 <body><header><svg viewBox="0 0 400 150" aria-hidden="true">
 <circle cx="292" cy="62" r="46" fill="#ffd447" stroke="#111" stroke-width="3"/>
@@ -96,7 +119,7 @@ const cfg={
   appId: "1:88914058399:web:4ebcf1e5ae8c378cda56aa"
 };
 const COMP={4:"WSVV",5:"WSBVV",6:"WMSBVV",7:"WWSBVVV",8:"WWSBHVVV",9:"WWMSBHVVV",10:"WWMSBHXVVV",11:"WWWSBHXVVVV",12:"WWWSBHXYVVVV"};
-const NAME={W:"Werewolf",M:"Minion",S:"Seer",B:"Bodyguard",H:"Hunter",X:"Witch",Y:"Mayor",V:"Villager"};
+const NAME={W:"Werewolf",M:"Minion",S:"Seer",B:"Bodyguard",H:"Hunter",X:"Witch",Y:"Mayor",V:"Villager",T:"Tough Guy",L:"Lycan"};
 const app=document.getElementById("app");
 let target=app,uid,R,code,host=false,pub=null,P={},me={},mine={},acts={},G=null,showRole=false;
 const el=(t,x)=>{const e=document.createElement(t);if(x)e.textContent=x;target.append(e);return e};
@@ -124,16 +147,17 @@ const living=()=>Object.keys(P).filter(i=>P[i].a);
 const choose=(skip,list)=>{list.forEach(i=>btn(P[i].n,()=>send({t:i})));if(skip)btn(skip,()=>send({t:""}))};
 function render(){if(!pub)return;gate();scene();spin();drawLog();document.body.className=pub.phase==="night"?"night":"";app.textContent="";document.getElementById("roster").textContent=document.getElementById("foot").textContent="";
  el("h2","Room "+code);
- if(pub.phase==="lobby"){const ids=Object.keys(P);el("h3",ids.length+" pemain");const g=el("div");g.className="crew";ids.forEach(i=>{const d=document.createElement("div"),a=document.createElement("div"),t=document.createElement("small");a.className="av";a.append(monster(i));t.textContent=P[i].n;d.append(a,t);g.append(d)});
-  if(host){setupRoles(ids.length);btn("Mulai game",start);ids.filter(i=>i!==uid).forEach(i=>btn("Keluarkan "+P[i].n,()=>R.child("players/"+i).remove().catch(fail)))}else el("p","Tunggu pembuat room memulai.");return leave()}
+ if(pub.phase==="lobby"){const ids=Object.keys(P);el("h3",ids.length+" pemain");const g=el("div");g.className="crew";ids.forEach(i=>g.append(face(i)));
+  if(host){setupRoles(ids.length);const c=buildSetup(ids.length);if(c!==(pub.setup||""))setTimeout(()=>R.child("pub/setup").set(c).catch(fail));btn("Mulai game",start);ids.filter(i=>i!==uid).forEach(i=>btn("Keluarkan "+P[i].n,()=>R.child("players/"+i).remove().catch(fail)))}else el("p","Tunggu pembuat room memulai.");roleList();return leave()}
  btn(showRole?"Sembunyikan peran":"Lihat peranku",()=>{showRole=!showRole;flip=showRole;render()});
  if(showRole)roleCard();
- const alive=P[uid]&&P[uid].a,others=living().filter(i=>i!==uid),sent=mine.k===pub.k;
+ const alive=P[uid]&&P[uid].a,others=living().filter(i=>i!==uid),sent=pub.phase==="night"&&me.r==="W"?pack().agreed:mine.k===pub.k;
  if(pub.phase==="over"){}
  else if(pub.phase==="hunter"){el("h3","Hunter beraksi");if(pub.hunter===uid)sent?el("p","Terkirim."):choose(null,others);else el("p","Menunggu Hunter.")}
  else{el("h3",pub.phase==="night"?"Malam "+pub.night:"Siang: diskusi dan voting");
   if(!alive)el("p","Kamu sudah mati. Diam dan tonton.");
   else if(sent){el("p","Terkirim. Menunggu pemain lain.");waiting()}
+  else if(pub.phase==="night"&&me.r==="W")packPanel();
   else if(pub.phase==="day")choose("Tidak ada yang di-vote",others);
   else if(me.r==="X"&&(me.heal||me.poison)){
    const sel=(label,list)=>{el("p",label);const s=el("select");[["","Tidak dipakai"],...list.map(i=>[i,P[i].n])].forEach(([v,t])=>s.add(new Option(t,v)));return s};
@@ -141,39 +165,61 @@ function render(){if(!pub)return;gate();scene();spin();drawLog();document.body.c
    btn("Kirim",()=>send({h:h?h.value:"",p:p?p.value:""}))}
   else{el("p",{W:"Pilih korban",S:"Cek siapa?",B:"Lindungi siapa?"}[me.r]||"Siapa yang kamu curigai?");
    choose(null,me.r==="B"?living().filter(i=>i!==me.guard):me.r==="W"?others.filter(i=>!(me.ids||"").includes(i)):others)}}
- target=document.getElementById("roster");roster();if(host&&pub.phase==="over")btn("Main lagi (room ini)",again);target=app;
+ target=document.getElementById("roster");roster();roleList();if(host&&pub.phase==="over")btn("Main lagi (room ini)",again);target=app;
  target=document.getElementById("foot");
  if(host&&pub.phase!=="over")btn("Batalkan game, kembali ke lobby",()=>{if(confirm("Batalkan game ini?"))again()});
  if(host&&pub.phase!=="over")btn("Paksa lanjut (host)",()=>tick(true));
  leave()}
 function leave(){target=document.getElementById("foot");btn("Keluar room",()=>{if(confirm("Keluar dari room?")){const done=()=>{delete localStorage.wwRoom;location.reload()};pub.phase==="lobby"?R.child("players/"+uid).remove().then(done,done):done()}});target=app}
-let custom=false,picks={W:1,S:1,M:0,B:0,H:0,X:0,Y:0};
+let custom=false,picks={W:1,S:1,M:0,B:0,H:0,X:0,Y:0,T:0,L:0};
 const total=()=>Object.values(picks).reduce((a,b)=>a+b,0);
 const count=c=>Object.keys(NAME).map(r=>[r,[...c].filter(x=>x===r).length]).filter(x=>x[1]).map(([r,n])=>NAME[r]+" "+n).join(", ");
+let openRole="";
+function buildSetup(n){if(!COMP[n])return"";if(!custom)return COMP[n];picks.W=Math.min(picks.W,Math.floor((n-1)/2));
+ return total()>n?"":Object.keys(picks).map(r=>r.repeat(picks[r])).join("")+"V".repeat(n-total())}
+function roleList(){const c=pub.setup;if(!c)return;el("h3","Peran dalam game ini ("+c.length+" pemain)");
+ for(const [side,bad] of [["Bad Side",true],["Good Side",false]]){el("h4",side);
+  Object.keys(NAME).filter(r=>"WM".includes(r)===bad&&c.includes(r)).forEach(r=>{btn(NAME[r]+" ×"+(c.split(r).length-1),()=>{openRole=openRole===r?"":r;render()});if(openRole===r)el("p",DESC[r])})}}
 function setupRoles(n){el("h3","Peran");
  btn((custom?"":"✓ ")+"Otomatis sesuai jumlah pemain",()=>{custom=false;render()});
  btn((custom?"✓ ":"")+"Pilih sendiri",()=>{custom=true;render()});
- if(!custom)return el("p",COMP[n]?count(COMP[n]):"Butuh 4-12 pemain.");
+ if(!custom)return;
  for(const r in picks){const row=el("div");row.className="row";
   const max=r==="W"?Math.max(1,Math.floor((n-1)/2)):1,min=r==="W"?1:0;
   const step=(t,d)=>{const b=document.createElement("button");b.textContent=t;b.setAttribute("aria-label",(d>0?"Tambah ":"Kurangi ")+NAME[r]);b.disabled=picks[r]+d<min||picks[r]+d>max;b.onclick=()=>{picks[r]+=d;render()};row.append(b)};
   const label=document.createElement("span");label.textContent=NAME[r]+": "+picks[r];row.append(label);step("−",-1);step("+",1)}
  el("p",total()>n?"Peran lebih banyak dari pemain. Kurangi "+(total()-n)+".":"Villager: "+(n-total())+" (mengisi sisa)")}
 let lastK=null,flip=false,fallen=new Set();
-function scene(){if(pub.k===lastK)return;lastK=pub.k;document.querySelectorAll(".scene,.win").forEach(x=>x.remove());
- if(pub.phase==="over")return celebrate();
+function scene(){if(pub.k===lastK)return;lastK=pub.k;document.querySelectorAll(".scene,.win,.die").forEach(x=>x.remove());
+ const k=pub.k,list=(pub.deaths||[]).filter(d=>d.c==="none"||P[d.i]);
+ if(pub.phase==="day"){banner();setTimeout(()=>playDeaths(list,k,()=>{}),list.length?1900:0)}
+ else playDeaths(list,k,()=>pub.phase==="over"?celebrate():banner())}
+function playDeaths(list,k,done){if(k!==pub.k)return;if(!list.length)return done();
+ const[d,...rest]=list,o=add(document.body,"div","");o.className="die "+(d.c==="wolf"||d.c==="none"?"wolf-d":d.c);o.setAttribute("role","status");
+ const part=c=>{const e=add(o,"div","");e.className=c;return e},claws=()=>[34,42,50].forEach((t,n)=>{const c=part("claw");Object.assign(c.style,{top:t+"%",animationDelay:1.3+n*.12+"s"})});
+ if(d.c==="wolf"||d.c==="none"){const w=add(o,"img","");w.className="wolfimg";w.alt="";w.src=document.querySelector("header image").getAttribute("href")}
+ if(d.c==="vote"){part("post");part("rope")}
+ if(d.i)part("victim").append(monster(d.i));
+ if(d.c==="vote"){part("ghost");const g=part("watch");living().filter(i=>i!==d.i).forEach(i=>g.append(monster(i)))}
+ if(d.c==="wolf"||d.c==="none")claws();
+ if(d.c==="hunter"){part("aim");part("flash")}
+ if(d.c==="poison")for(let n=0;n<7;n++)Object.assign(part("puff").style,{left:15+n*11+"%",animationDelay:n*.18+"s"});
+ add(o,"p",d.c==="none"?"Semua selamat":P[d.i].n+{wolf:" diterkam semalam",poison:" diracun semalam",hunter:" ditembak Hunter",vote:" dieksekusi ("+d.s+")"}[d.c]);
+ let over=false;const next=all=>{if(over)return;over=true;o.remove();playDeaths(all?[]:rest,k,done)};
+ add(o,"button","Lewati").onclick=()=>next(true);setTimeout(()=>next(false),3400)}
+function banner(){
  const t={night:"Malam "+pub.night,day:"Pagi tiba",hunter:"Hunter beraksi",over:"Permainan selesai"}[pub.phase];if(!t){fallen.clear();return}
  const d=document.createElement("div");d.className="scene "+(pub.phase==="day"?"day":"night");d.setAttribute("role","status");
  d.append(document.createElement("i"),t);document.body.append(d);setTimeout(()=>d.remove(),1900)}
-const DESC={W:"Tiap malam pilih korban bersama sesama Werewolf.",M:"Bantu Werewolf menang tanpa ketahuan.",S:"Tiap malam cek satu pemain.",B:"Lindungi satu orang tiap malam, tidak boleh sama dua malam berturut-turut.",H:"Saat mati, bawa satu pemain.",X:"Satu ramuan penyelamat (tebak korban) dan satu racun.",Y:"Suaramu dihitung dua.",V:"Cari Werewolf lewat diskusi dan voting."};
+const DESC={W:"Tiap malam pilih korban bersama sesama Werewolf.",M:"Bantu Werewolf menang tanpa ketahuan.",S:"Tiap malam cek satu pemain.",B:"Lindungi satu orang tiap malam, tidak boleh sama dua malam berturut-turut.",H:"Saat mati, bawa satu pemain.",X:"Satu ramuan penyelamat (tebak korban) dan satu racun.",Y:"Suaramu dihitung dua.",V:"Cari Werewolf lewat diskusi dan voting.",T:"Selamat dari serangan Werewolf pertama. Voting tetap normal.",L:"Warga biasa, tetapi Seer melihatmu sebagai Bad Side."};
 let notesOpen=false;
 const add=(box,tag,text)=>{const e=document.createElement(tag);e.textContent=text;box.append(e);return e};
 function roleCard(){const c=el("div");c.className=flip?"card flip":"card";flip=false;
- add(c,"h3",NAME[me.r]||"-");add(c,"small","WM".includes(me.r)?"Tim Werewolf":"Tim warga");add(c,"p",DESC[me.r]||"");if(me.mates)add(c,"p","Werewolf: "+me.mates);
+ add(c,"h3",NAME[me.r]||"-");add(c,"small","WM".includes(me.r)?"Bad Side":"Good Side");add(c,"p",DESC[me.r]||"");if(me.mates)add(c,"p","Werewolf: "+me.mates);
  const d=el("div");d.className="log";add(d,"b","Catatan skill");
  if(me.r==="X")add(d,"p","Penyelamat: "+(me.heal?"tersedia":"habis")+". Racun: "+(me.poison?"tersedia":"habis")+".");
  const notes=Object.entries(me.log||{});if(!notes.length)add(d,"p","Belum ada catatan.");
- notes.reverse().forEach(([n,t])=>{if(t)add(d,"p","Malam "+n+": "+t)})}
+ notes.reverse().forEach(([n,t])=>{if(!t)return;const p=add(d,"p","");("Malam "+n+": "+t).split(/(Good Side|Bad Side)/).forEach((x,j)=>p.append(j%2?Object.assign(document.createElement("b"),{textContent:x}):x))})}
 let chat=[];
 const $=id=>document.getElementById(id);
 const canChat=()=>!!pub&&!!P[uid]&&allowed(uid);
@@ -200,13 +246,14 @@ function spin(){if(!me.gid||pub.phase==="lobby"||pub.phase==="over"||localStorag
  const step=()=>{if(wait>380)return done();reel.textContent=names[i++%names.length];reel.classList.remove("tick");void reel.offsetWidth;reel.classList.add("tick");wait*=1.09;setTimeout(step,wait)};step()}
 const FILL=["#9b6bc9","#f07a32","#3fbfae","#d93a42","#4a97e0","#8cc63f","#f2c618","#e765ad","#35b5d8","#b98150","#7378e0","#e0486f"];
 const tone=i=>Math.max(0,Object.keys(P).sort().indexOf(i))%12;
+function face(i,label){const d=document.createElement("div"),a=add(d,"div","");a.className="av";a.append(monster(i));nameEl(d,i,label||P[i].n);return d}
 function monster(id){const k=tone(id),c=FILL[k],ink='stroke="#222" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"';
  const top=[`<path ${ink} fill="#ffd447" d="M22 24Q10 16 15 4Q20 15 32 18ZM58 24Q70 16 65 4Q60 15 48 18Z"/>`,
   `<path ${ink} fill="none" d="M30 22L22 8M50 22L58 8"/><circle ${ink} fill="#ffd447" cx="22" cy="7" r="5"/><circle ${ink} fill="#ffd447" cx="58" cy="7" r="5"/>`,
   `<path ${ink} fill="#f07a32" d="M20 24L26 8L34 20L40 4L46 20L54 8L60 24Z"/>`][k%3];
  const eye=(x,r)=>`<circle ${ink} fill="#fff" cx="${x}" cy="31" r="${r}"/><circle fill="#222" cx="${x+1}" cy="32" r="${r/2.4}"/>`;
  const d=document.createElement("div");
- d.innerHTML=`<svg viewBox="0 0 80 90" aria-hidden="true">${top}<ellipse ${ink} fill="${c}" cx="27" cy="79" rx="10" ry="6"/><ellipse ${ink} fill="${c}" cx="53" cy="79" rx="10" ry="6"/><text x="40" y="74" text-anchor="middle" font-family="Outfit,system-ui" font-weight="800" font-size="76" fill="${c}" paint-order="stroke" stroke="#222" stroke-width="5"></text>${k%4===3?eye(40,11):eye(31,8)+eye(49,8)}<path ${ink} fill="#fff" d="M33 45Q40 52 47 45L43 47L41 52L39 48Z"/></svg>`;
+ d.innerHTML=`<svg viewBox="0 0 80 90" aria-hidden="true">${top}<ellipse ${ink} fill="${c}" cx="27" cy="79" rx="10" ry="6"/><ellipse ${ink} fill="${c}" cx="53" cy="79" rx="10" ry="6"/><text x="40" y="74" text-anchor="middle" font-family="Outfit,system-ui" font-weight="800" font-size="76" fill="${c}" paint-order="stroke" stroke="#222" stroke-width="5"></text>${k%4===3?eye(40,11):eye(31,8)+eye(49,8)}<path class="mouth" ${ink} fill="#fff" d="M33 45Q40 52 47 45L43 47L41 52L39 48Z"/></svg>`;
  d.querySelector("text").textContent=Array.from(P[id].n)[0].toUpperCase();return d.firstChild}
 const nameEl=(box,id,text)=>{const b=add(box,"b",text);b.style.color=`var(--c${tone(id)})`;return b};
 function bold(box,text){const b=add(add(box,"p",""),"b","");
@@ -218,7 +265,7 @@ function bold(box,text){const b=add(add(box,"p",""),"b","");
 function waiting(){const sudah=i=>i===uid||!!(pub.done&&pub.done[i]);
  for(const [title,yes] of [["Sudah memilih",true],["Belum memilih",false]]){const list=living().filter(i=>sudah(i)===yes);
   el("h4",title+" ("+list.length+")");const g=el("div");g.className="crew";
-  list.forEach(i=>{const d=add(g,"div",""),a=add(d,"div","");a.className="av";a.append(monster(i));add(d,"small",P[i].n)})}}
+  list.forEach(i=>g.append(face(i)))}}
 function progress(list){if(list.length===Object.keys(pub.done||{}).length&&list.every(i=>pub.done[i]))return;
  R.child("pub/done").set(Object.fromEntries(list.map(i=>[i,true]))).catch(fail)}
 function celebrate(){
@@ -237,36 +284,46 @@ function celebrate(){
  else for(let n=0;n<60;n++)bit("bit",{left:rnd(100)+"%",background:FILL[n%12],animationDelay:rnd(2.5)+"s"});
  add(o,"h1",tanner?"TANNER MENANG!":wolf?"AUUUU! WEREWOLF MENANG!":"WARGA MENANG!");
  add(o,"button","Tutup").onclick=()=>o.remove()}
+function pack(){const w=(me.ids||"").split(",").filter(i=>P[i]&&P[i].a),v={...(me.pack&&me.pack.k===pub.k?me.pack.v:{})};
+ if(mine.k===pub.k)v[uid]=mine.t;return{w,v,agreed:w.length>0&&w.every(i=>v[i]&&v[i]===v[w[0]])}}
+function packPanel(){const{w,v}=pack(),box=el("div");box.className="pack";add(box,"h3","Kawanan Werewolf");const g=add(box,"div","");g.className="crew";
+ w.forEach(i=>{const d=face(i);add(d,"small",P[v[i]]?"→ "+P[v[i]].n:"belum memilih");g.append(d)});
+ add(box,"p","Belum sepakat. Semua Werewolf harus memilih orang yang sama.");
+ living().filter(i=>!w.includes(i)).forEach(i=>{const n=w.filter(x=>v[x]===i).length,b=add(box,"button",P[i].n+(n?" · "+n+"/"+w.length+" suara":""));if(v[uid]===i)b.className="main";b.onclick=()=>send({t:i})})}
 function roster(){const ids=Object.keys(P);
  for(const [title,live] of [["Masih bermain",true],["Sudah mati",false]]){const list=ids.filter(i=>!!P[i].a===live);
   el("h3",title+" ("+list.length+")");const g=el("div");g.className="crew";
-  list.forEach(i=>{const d=document.createElement("div"),a=document.createElement("div"),t=document.createElement("small");if(!live){d.className="dead";if(!fallen.has(i)){fallen.add(i);d.className="dead fall"}}a.className="av";a.append(monster(i));t.textContent=P[i].n+(i===uid?" (kamu)":"")+(!live&&P[i].r?" · "+P[i].r:"");d.append(a,t);g.append(d)})}}
+  list.forEach(i=>{const d=face(i,P[i].n+(i===uid?" (kamu)":"")+(!live&&P[i].r?" · "+P[i].r:""));if(!live){d.className="dead";if(!fallen.has(i)){fallen.add(i);d.className="dead fall"}}g.append(d)})}}
 function start(){const ids=Object.keys(P),n=ids.length;if(!COMP[n])return alert("Butuh 4-12 pemain");
  let c=COMP[n];
  if(custom){picks.W=Math.min(picks.W,Math.floor((n-1)/2));if(total()>n)return alert("Peran lebih banyak dari pemain");
   c=Object.keys(picks).map(r=>r.repeat(picks[r])).join("")+"V".repeat(n-total())}
  const r=[...c];for(let i=r.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[r[i],r[j]]=[r[j],r[i]]}
- G={gid:Date.now(),r:{},d:{},q:[],heal:true,poison:true,guard:"",night:0,done:0,seen:0,msg:""};ids.forEach((id,i)=>G.r[id]=r[i]);
+ G={gid:Date.now(),setup:c,r:{},d:{},q:[],heal:true,poison:true,guard:"",night:0,done:0,seen:0,msg:""};ids.forEach((id,i)=>G.r[id]=r[i]);
  const w=ids.filter(i=>G.r[i]==="W"),u={};
  ids.forEach(id=>u["secret/"+id]={gid:G.gid,r:G.r[id],heal:true,poison:true,mates:"WM".includes(G.r[id])?w.filter(x=>x!==id).map(x=>P[x].n).join(", "):"",ids:G.r[id]==="W"?w.join(","):""});
  const m=ids.find(i=>G.r[i]==="Y");G.msg=m?P[m].n+" adalah Mayor.":"";night(u)}
 function phase(name,u,extra){const k=pub.k+1;G.log=G.log||[];if(G.msg)G.log.push({t:G.label||"Awal",m:G.msg,k:pub.k});
  if(name==="night")G.label="Malam "+G.night;if(name==="day")G.label="Siang "+G.night;Object.keys(G.d).forEach(i=>{u["players/"+i+"/a"]=false;u["players/"+i+"/r"]=NAME[G.r[i]]});
- u.pub={phase:name,k,night:G.night,msg:G.msg,log:G.log,...extra};u.g=G;R.update(u).catch(fail)}
+ u.pub={phase:name,k,night:G.night,msg:G.msg,log:G.log,setup:G.setup||"",deaths:G.deaths&&G.deaths.length?G.deaths:null,...extra};G.deaths=[];u.g=G;R.update(u).catch(fail)}
 function night(u){G.night++;phase("night",u)}
 function tick(force){if(!G||!pub||pub.phase==="lobby"||pub.phase==="over"||G.done>=pub.k)return;
- const ids=Object.keys(G.r).filter(i=>!G.d[i]),got=i=>acts[i]&&acts[i].k===pub.k;
+ const ids=Object.keys(G.r).filter(i=>!G.d[i]),cur=i=>acts[i]&&acts[i].k===pub.k,wolves=ids.filter(i=>G.r[i]==="W"),agreed=wolves.every(i=>cur(i)&&acts[i].t===acts[wolves[0]].t),
+ got=i=>cur(i)&&(pub.phase!=="night"||G.r[i]!=="W"||agreed);
  if(pub.phase==="hunter"){const h=pub.hunter;if(!got(h)&&!force)return;
-  G.done=pub.k;G.q.shift();G.msg="";const u={};if(got(h))kill(acts[h].t);return next(u)}
+  G.done=pub.k;G.q.shift();G.msg="";const u={};if(got(h))kill(acts[h].t,"mati","hunter");return next(u)}
  const k=pub.k;
  if(pub.phase==="night"){const s=ids.find(i=>G.r[i]==="S");
-  if(s&&got(s)&&G.seen!==pub.k){G.seen=pub.k;const t=acts[s].t;R.update({["secret/"+s+"/log/"+G.night]:"Cek "+P[t].n+": "+(G.r[t]==="W"?"Werewolf.":"bukan Werewolf."),"g":G})}}
+  if(s&&got(s)&&G.seen!==pub.k){G.seen=pub.k;const t=acts[s].t;R.update({["secret/"+s+"/log/"+G.night]:P[t].n+" dia seorang "+("WML".includes(G.r[t])?"Bad Side.":"Good Side."),"g":G})}}
+ if(pub.k!==k)return;
+ if(pub.phase==="night"){const v=Object.fromEntries(wolves.filter(cur).map(i=>[i,acts[i].t])),sig=k+JSON.stringify(v);
+  if(Object.keys(v).length&&G.pack!==sig){G.pack=sig;const up={g:G};wolves.forEach(i=>up["secret/"+i+"/pack"]={k,v});R.update(up).catch(fail)}}
  if(pub.k!==k)return;
  if(!force&&!ids.every(got))return progress(ids.filter(got));
  G.done=pub.k;G.msg="";const u={},count={},a=ids.filter(got);
  if(pub.phase==="day"){a.forEach(i=>{const t=acts[i].t;if(t)count[t]=(count[t]||0)+(G.r[i]==="Y"?2:1)});
   const max=Math.max(0,...Object.values(count)),top=Object.keys(count).filter(i=>count[i]===max);
-  G.after="night";if(top.length===1)kill(top[0],"dieksekusi");else G.msg="Tidak ada eksekusi.";return next(u)}
+  G.after="night";if(top.length===1)kill(top[0],"dieksekusi","vote");else G.msg="Tidak ada eksekusi.";return next(u)}
  let saved="",heal="",poison="";
  a.forEach(i=>{const x=acts[i],r=G.r[i];
   if(r==="W"&&x.t)count[x.t]=(count[x.t]||0)+1;
@@ -279,11 +336,11 @@ function tick(force){if(!G||!pub||pub.phase==="lobby"||pub.phase==="over"||G.don
   if(t)u["secret/"+i+"/log/"+G.night]=t});
  const max=Math.max(0,...Object.values(count)),top=Object.keys(count).filter(i=>count[i]===max);
  const v=top[Math.random()*top.length|0];
- if(v&&!(G.night===1&&ids.length<7)){if(v===heal){G.heal=false}else if(v!==saved)kill(v)}
- if(poison){G.poison=false;kill(poison)}
+ if(v&&!(G.night===1&&ids.length<7)){if(v===heal){G.heal=false}else if(v!==saved){if(G.r[v]==="T"&&!G.tough){G.tough=true;u["secret/"+v+"/log/"+G.night]="Kamu diserang Werewolf dan selamat."}else kill(v,"mati","wolf")}}
+ if(poison){G.poison=false;kill(poison,"mati","poison")}
  ids.filter(i=>G.r[i]==="X").forEach(i=>{u["secret/"+i+"/heal"]=G.heal;u["secret/"+i+"/poison"]=G.poison});
- if(!G.msg)G.msg="Tidak ada yang mati.";G.after="day";next(u)}
-function kill(i,how="mati"){if(!i||G.d[i])return;G.d[i]=true;G.msg+=P[i].n+" "+how+" ("+NAME[G.r[i]]+"). ";if(G.r[i]==="H")G.q.push(i)}
+ if(!G.msg){G.msg="Tidak ada yang mati.";G.deaths=[{c:"none"}]}G.after="day";next(u)}
+function kill(i,how,c){if(!i||G.d[i])return;G.d[i]=true;(G.deaths=G.deaths||[]).push({i,c,s:"WM".includes(G.r[i])?"Bad Side":"Good Side"});G.msg+=P[i].n+" "+how+" ("+NAME[G.r[i]]+"). ";if(G.r[i]==="H")G.q.push(i)}
 function next(u){const ids=Object.keys(G.r).filter(i=>!G.d[i]);
  if(G.q.length&&ids.length)return phase("hunter",u,{hunter:G.q[0]});
  const w=ids.filter(i=>G.r[i]==="W").length;
@@ -301,9 +358,14 @@ function drawVoice(){box.textContent="";if(!R)return;
  const add=(t,x,f)=>{const e=document.createElement(t);e.textContent=x;if(f)e.onclick=f;box.append(e);return e};
  if(!mic)return add("button","Gabung suara",joinVoice);
  const b=add("button",!allowed(uid)?"Mic terkunci":want?"Matikan mic":"Buka mic",()=>{want=!want;gate()});b.disabled=!allowed(uid);
- add("p","Mic terbuka: "+(Object.keys(opened).filter(i=>allowed(i)&&P[i]).map(i=>P[i].n).join(", ")||"-"));
+ const g=add("div","");g.className="crew";
+ Object.keys(on).filter(i=>P[i]).forEach(i=>{const d=face(i),live=allowed(i)&&opened[i];d.dataset.v=i;if(!allowed(i))d.className="mute";const t=document.createElement("small");t.textContent=live?"mic aktif":"🔇 mic mati";d.append(t);g.append(d)});
  add("p","Tersambung: "+Object.values(peers).filter(p=>p.pc.connectionState==="connected").length+" orang");
  add("button","Keluar suara",leaveVoice)}
+let ctx=null,meters={},ticker=0;
+function meter(i,stream){const an=ctx.createAnalyser();an.fftSize=256;ctx.createMediaStreamSource(stream).connect(an);meters[i]=an}
+function levels(){const buf=new Uint8Array(256);box.querySelectorAll("[data-v]").forEach(d=>{const i=d.dataset.v,an=meters[i];let loud=0;
+ if(an&&allowed(i)&&opened[i]){an.getByteTimeDomainData(buf);loud=Math.sqrt(buf.reduce((a,x)=>a+(x-128)**2,0)/buf.length)}d.classList.toggle("talk",loud>4)})}
 function initVoice(){
  R.child("rtc/on").on("value",s=>{on=s.val()||{};sync()});
  R.child("rtc/open").on("value",s=>{opened=s.val()||{};drawVoice()});
@@ -311,18 +373,18 @@ function initVoice(){
  drawVoice()}
 async function joinVoice(){
  try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){return fail(e)}
- mic.getTracks()[0].enabled=false;sid=Math.random().toString(36).slice(2);
+ mic.getTracks()[0].enabled=false;ctx=new(window.AudioContext||window.webkitAudioContext)();meter(uid,mic);ticker=setInterval(levels,150);sid=Math.random().toString(36).slice(2);
  for(const p of ["on","open","sig"])R.child("rtc/"+p+"/"+uid).onDisconnect().remove();
  await R.child("rtc/on/"+uid).set(sid).catch(fail);sync();gate()}
 function drop(i){const p=peers[i];if(!p)return;p.pc.close();p.au.remove();delete peers[i]}
-function leaveVoice(){Object.keys(peers).forEach(drop);mic.getTracks()[0].stop();mic=null;want=false;
+function leaveVoice(){clearInterval(ticker);ctx.close();meters={};Object.keys(peers).forEach(drop);mic.getTracks()[0].stop();mic=null;want=false;
  R.child("rtc/on/"+uid).remove();R.child("rtc/open/"+uid).remove();drawVoice()}
 const signal=(i,to,d)=>R.child("rtc/sig/"+i+"/"+uid).push({s:sid,t:to,d:JSON.stringify(d)});
 function peer(i,their){if(peers[i]&&peers[i].sid===their)return peers[i];drop(i);
  const pc=new RTCPeerConnection(ICE),au=document.createElement("audio");au.autoplay=true;au.muted=!allowed(i);document.body.append(au);
  const p=peers[i]={pc,au,sid:their,wait:[],job:Promise.resolve()};
  mic.getTracks().forEach(t=>pc.addTrack(t,mic));
- pc.ontrack=e=>{au.srcObject=e.streams[0];au.play().catch(()=>{})};
+ pc.ontrack=e=>{au.srcObject=e.streams[0];meter(i,e.streams[0]);au.play().catch(()=>{})};
  pc.onicecandidate=e=>{if(e.candidate)signal(i,their,{c:e.candidate.toJSON()})};
  pc.onconnectionstatechange=drawVoice;return p}
 function sync(){if(!mic)return;
